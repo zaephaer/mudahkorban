@@ -1,0 +1,297 @@
+// ============================================================================
+// Mudah Korban — Database Schema (WBS 1.2 draft)
+//
+// STATUS: Drafted using best-guess assumptions where the source requirements
+// (WEBSITE_KORBAN.pdf) were inconsistent or silent, per Azhar's decision on
+// 2026-09 to proceed now and correct once the team confirms. Every assumption
+// is marked "ASSUMPTION" in a comment beside the relevant model/field — search
+// for that word to find everything that may need to change once real answers
+// come back. See WBS1.2_Soalan_Skema_DB.docx for the original open questions.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Prisma 7+: connection URLs no longer live in the schema file.
+  // The actual DATABASE_URL is read from prisma.config.ts (project root) instead.
+  provider = "postgresql"
+}
+
+// ----------------------------------------------------------------------------
+// Pengguna (customer / account holder)
+// ASSUMPTION (Q15): an account is required before booking — every Booking and
+// PenyertaanPrihatin always belongs to a User, never a guest checkout.
+// ----------------------------------------------------------------------------
+model User {
+  id              String   @id @default(cuid())
+  namaPenuh       String
+  noKadPengenalan String   @unique // IC number
+  noTelefon       String
+  emel            String   @unique
+  alamatPenuh     String?
+  negeri          String?
+  bandarDaerah    String?
+  poskod          String?
+  isStaffPijm     Boolean  @default(false) // ASSUMPTION (Q12): self-declared / admin-set flag, not verified by the system
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  bookings           Booking[]
+  penyertaanPrihatin PenyertaanPrihatin[]
+
+  @@map("pengguna")
+}
+
+// ----------------------------------------------------------------------------
+// Pakej (Korban Barakah grade/package)
+// ASSUMPTION (Q9): versioned per qurban year (tahunProgram) so historical
+// bookings keep the price/grade they actually paid, even if next year's
+// prices change.
+// ----------------------------------------------------------------------------
+model Pakej {
+  id                   String   @id @default(cuid())
+  namaGred             String // e.g. "Gred Super A" — ASSUMPTION (Q6): 4th tier placeholder-named "Gred C", real name TBD
+  tahunProgram         String // e.g. "1448H" / "2026" — ASSUMPTION (Q9): pricing versioned by year
+  beratMinKg           Int?
+  beratMaxKg           Int?
+  harga                Decimal  @db.Decimal(10, 2) // ASSUMPTION (Q7): mockup prices used as seed data, confirm before go-live
+  ansuranBulanan       Decimal? @db.Decimal(10, 2)
+  bilanganBulanAnsuran Int      @default(10)
+  aktif                Boolean  @default(true)
+  createdAt            DateTime @default(now())
+
+  ternakan Ternakan[]
+  bookings Booking[]
+
+  @@map("pakej")
+}
+
+enum StatusTernakan {
+  DIBUKA // open, still accepting bahagian sales
+  PENUH // full — 7 bahagian sold, no longer sellable
+  DIPERUNTUKKAN // admin has allocated a real physical animal
+  SELESAI // Hari Korban complete
+}
+
+// ----------------------------------------------------------------------------
+// Ternakan (livestock pool / animal)
+// ASSUMPTION (Q2): a record is created the moment the first bahagian of a new
+// slot is sold (not only at the admin "Peruntukan Ternakan" step) — real
+// details (kodTernakan, beratSebenar) are filled in by admin later.
+// ASSUMPTION (Q4): cattle-only for Phase 1 — jenis defaults to "Lembu" but is
+// a plain string so goats/other species can be added later without a
+// structural change.
+// The "Jantina" field seen in the mockup is dropped — ASSUMPTION (Q5) it was
+// a mockup data error (showed a species name, not a sex).
+// ----------------------------------------------------------------------------
+model Ternakan {
+  id                 String         @id @default(cuid())
+  pakejId            String
+  pakej              Pakej          @relation(fields: [pakejId], references: [id])
+  jenis              String         @default("Lembu") // ASSUMPTION (Q4)
+  kodTernakan        String?        @unique // e.g. "COW-27-0456" — assigned by admin later
+  bahagianTerjual    Int            @default(0)
+  bahagianMaksimum   Int            @default(7) // confirmed: 1 ekor = 7 bahagian
+  status             StatusTernakan @default(DIBUKA)
+  anggaranBeratMinKg Int?
+  anggaranBeratMaxKg Int?
+  beratSebenarKg     Int?
+  tarikhKorban       DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  peruntukan PeruntukanBahagian[]
+
+  @@map("ternakan")
+}
+
+enum StatusTempahan {
+  DITERIMA
+  BAYARAN_DITERIMA
+  PENYEDIAAN_TERNAKAN
+  HARI_KORBAN
+  SELESAI
+  DIBATALKAN // ASSUMPTION (Q21): cancellation supported at status level only, no separate workflow yet
+}
+
+// ----------------------------------------------------------------------------
+// Booking (Korban Barakah tempahan)
+// ----------------------------------------------------------------------------
+model Booking {
+  id             String         @id @default(cuid())
+  noTempahan     String         @unique // ASSUMPTION (Q16): prefix "KB" + year + running number, e.g. KB2026-000123
+  userId         String
+  user           User           @relation(fields: [userId], references: [id])
+  pakejId        String
+  pakej          Pakej          @relation(fields: [pakejId], references: [id])
+  tahunProgram   String
+  jumlahBahagian Int
+  jumlahHarga    Decimal        @db.Decimal(10, 2)
+  pilihanAgihan  String // ASSUMPTION (Q17): one of the 4 booking-form options; ASSUMPTION (Q18): applies to the whole booking, not per participant
+  status         StatusTempahan @default(DITERIMA)
+  catatan        String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  peserta    PesertaKorban[]
+  peruntukan PeruntukanBahagian[]
+  payments   Payment[]
+  invois     Invois?
+
+  @@map("booking")
+}
+
+// ----------------------------------------------------------------------------
+// Peruntukan Bahagian — join table so one Booking's bahagian can be split
+// across more than one Ternakan slot.
+// ASSUMPTION (Q3): if a customer wants more bahagian than remain in the
+// currently open slot, the overflow is allocated to a newly-opened slot
+// rather than being blocked or merged another way.
+// ----------------------------------------------------------------------------
+model PeruntukanBahagian {
+  id               String   @id @default(cuid())
+  bookingId        String
+  booking          Booking  @relation(fields: [bookingId], references: [id])
+  ternakanId       String
+  ternakan         Ternakan @relation(fields: [ternakanId], references: [id])
+  bilanganBahagian Int
+  createdAt        DateTime @default(now())
+
+  @@map("peruntukan_bahagian")
+}
+
+// ----------------------------------------------------------------------------
+// Peserta Korban (named participant on a booking)
+// ASSUMPTION (Q13): a booking can have MULTIPLE participants — pending
+// confirmation from Azhar's client. If the real answer is "always exactly
+// one", this table still works (just always one row per booking).
+// ASSUMPTION (Q14): niatKorban / untukSiapa stored as free text until Azhar
+// provides the fixed option lists — convert to an enum/lookup once known.
+// ----------------------------------------------------------------------------
+model PesertaKorban {
+  id          String   @id @default(cuid())
+  bookingId   String
+  booking     Booking  @relation(fields: [bookingId], references: [id])
+  namaPeserta String
+  untukSiapa  String? // ASSUMPTION (Q14): free text, TBD fixed list
+  niatKorban  String? // ASSUMPTION (Q14): free text, TBD fixed list
+  createdAt   DateTime @default(now())
+
+  eSijil ESijil?
+
+  @@map("peserta_korban")
+}
+
+// ----------------------------------------------------------------------------
+// E-Sijil (certificate)
+// ASSUMPTION (Q19): one certificate per participant, not one per booking.
+// ----------------------------------------------------------------------------
+model ESijil {
+  id           String        @id @default(cuid())
+  pesertaId    String        @unique
+  peserta      PesertaKorban @relation(fields: [pesertaId], references: [id])
+  noSijil      String        @unique
+  tarikhKeluar DateTime      @default(now())
+  urlPdf       String?
+  createdAt    DateTime      @default(now())
+
+  @@map("e_sijil")
+}
+
+enum KaedahBayaran {
+  FPX
+  KAD
+  EWALLET
+  PINDAHAN_MANUAL
+}
+
+enum StatusBayaran {
+  PENDING
+  DALAM_PROSES
+  BERJAYA
+  GAGAL
+  DIBAYAR_BALIK // ASSUMPTION (Q21): refund supported at status level only
+}
+
+// ----------------------------------------------------------------------------
+// Payment (Korban Barakah — online gateway payments only)
+// ----------------------------------------------------------------------------
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String
+  booking           Booking       @relation(fields: [bookingId], references: [id])
+  kaedahBayaran     KaedahBayaran
+  bulanKe           Int? // installment number, e.g. 1 of 10 — null if lump sum
+  jumlah            Decimal       @db.Decimal(10, 2)
+  status            StatusBayaran @default(PENDING)
+  rujukanPembayaran String?
+  tarikh            DateTime      @default(now())
+  createdAt         DateTime      @default(now())
+
+  @@map("payment")
+}
+
+// ----------------------------------------------------------------------------
+// Invois — shallow local reference to the IFCA-generated invoice.
+// ASSUMPTION (Q20): only a reference number + status + amount are stored
+// locally; full line-item detail lives in IFCA, not mirrored here.
+// ----------------------------------------------------------------------------
+model Invois {
+  id           String   @id @default(cuid())
+  bookingId    String   @unique
+  booking      Booking  @relation(fields: [bookingId], references: [id])
+  noInvoisIfca String   @unique
+  status       String?
+  jumlah       Decimal  @db.Decimal(10, 2)
+  tarikhInvois DateTime @default(now())
+  urlPdf       String?
+
+  @@map("invois")
+}
+
+// ============================================================================
+// Korban Prihatin — kept separate from the Booking/Ternakan model above.
+// ASSUMPTION (Q11): Prihatin doesn't fit the Barakah shape (no grade
+// selection, no bahagian pooling, salary-deduction payment) so it gets its
+// own tables rather than being forced into Booking/Payment.
+// ============================================================================
+
+enum StatusPenyertaan {
+  AKTIF
+  SELESAI
+  DIBATALKAN // ASSUMPTION (Q21)
+}
+
+model PenyertaanPrihatin {
+  id            String           @id @default(cuid())
+  noPenyertaan  String           @unique // ASSUMPTION (Q16): prefix "KP" + year + running number
+  userId        String
+  user          User             @relation(fields: [userId], references: [id])
+  tahunProgram  String
+  jumlahBulanan Decimal          @default(60) @db.Decimal(10, 2)
+  bilanganBulan Int              @default(10)
+  status        StatusPenyertaan @default(AKTIF)
+  tarikhMula    DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+
+  bayaran PrihatinPayment[]
+
+  @@map("penyertaan_prihatin")
+}
+
+// ASSUMPTION (Q10 confirmed): payroll-deducted, handled as a separate
+// process from the Payment model above (no gateway, no kaedahBayaran).
+model PrihatinPayment {
+  id           String             @id @default(cuid())
+  penyertaanId String
+  penyertaan   PenyertaanPrihatin @relation(fields: [penyertaanId], references: [id])
+  bulanKe      Int // 1..bilanganBulan
+  jumlah       Decimal            @db.Decimal(10, 2)
+  status       StatusBayaran      @default(PENDING)
+  tarikh       DateTime           @default(now())
+  createdAt    DateTime           @default(now())
+
+  @@map("prihatin_payment")
+}
