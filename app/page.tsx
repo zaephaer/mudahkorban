@@ -5,9 +5,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { calculateAvailableMonths } from '@/lib/installment-calculator';
-import { WORKFLOW_STEPS } from '@/lib/home-content';
 import { HomeFaq } from '@/components/home-faq';
 import { HomeConsultationForm } from '@/components/home-consultation-form';
+import { WorkflowStepsSection } from '@/components/workflow-steps-section';
+import { ContactCards } from '@/components/contact-cards';
 
 // Hero, pakej and gallery photos are the same placeholder stock photos the
 // AI Studio prototype uses — swap for real PIJM photography before launch.
@@ -347,43 +348,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 3: 8 Langkah Mudah Pengurusan Korban */}
-      <section
-        id="section-langkah"
-        className="mx-auto max-w-6xl scroll-mt-36 space-y-6 px-4 sm:px-6 md:scroll-mt-44 lg:px-8"
-      >
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="mb-1 text-xs font-bold uppercase tracking-wider text-secondary">Aliran Kerja Digital</div>
-          <h2 className="font-display text-2xl font-extrabold text-on-surface md:text-3xl">
-            8 Langkah Mudah Pengurusan Korban
-          </h2>
-          <p className="mt-2 text-xs text-on-surface-variant md:text-sm">
-            Dari pemilihan ternakan hingga penerimaan e-Sijil rasmi, setiap proses diuruskan secara
-            sistematik berpandu piawaian Syariah.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {WORKFLOW_STEPS.map((step) => (
-            <div
-              key={step.step}
-              className="flex flex-col justify-between space-y-3 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-xs transition-colors hover:border-primary/40 hover:shadow-sm"
-            >
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container font-mono text-xs font-bold text-primary">
-                    {step.step}
-                  </span>
-                  <span className="material-symbols-outlined text-2xl text-primary">{step.icon}</span>
-                </div>
-                <h4 className="font-display text-sm font-bold text-on-surface">{step.title}</h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-on-surface-variant">{step.desc}</p>
-              </div>
-              <div className="pt-2 text-[11px] font-bold text-secondary">{step.tag}</div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <WorkflowStepsSection />
 
       {/* Bento nilai tambah PIJM */}
       <section className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
@@ -477,66 +442,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5">
-            <div className="space-y-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary">
-                <span className="material-symbols-outlined text-2xl">chat</span>
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-on-surface">Talian WhatsApp Korban</h4>
-                <p className="mt-0.5 font-mono text-xs font-bold text-primary">+60 19-778 1448</p>
-                <div className="mt-1 text-[11px] text-on-surface-variant">
-                  Aktif setiap hari (Balasan segera oleh pegawai bertugas)
-                </div>
-              </div>
-            </div>
-            <a
-              href="https://wa.me/60197781448?text=Salam%20PIJM,%20saya%20ingin%20bertanya%20mengenai%20Pakej%20Korban%201448H"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 pt-2 text-xs font-bold text-primary transition-colors hover:text-primary-container"
-            >
-              <span>Sembang WhatsApp Sekarang</span>
-              <span className="material-symbols-outlined text-sm">arrow_forward</span>
-            </a>
-          </div>
-
-          <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5">
-            <div className="space-y-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary">
-                <span className="material-symbols-outlined text-2xl">location_on</span>
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-on-surface">Pusat Ternakan &amp; Pejabat</h4>
-                <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">
-                  Kompleks Ternakan Ruminan PIJM, Mukim Senai-Kulai, 81400 Johor
-                </p>
-                <div className="mt-1 text-[11px] text-on-surface-variant">Waktu: Isnin – Ahad (8.30 pagi – 5.30 petang)</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-1 pt-2 text-[11px] font-bold text-secondary">
-              <span className="material-symbols-outlined text-xs">verified</span>
-              Lawatan Kandang &amp; Lembu Dialu-alukan
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5">
-            <div className="space-y-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary">
-                <span className="material-symbols-outlined text-2xl">mail</span>
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-on-surface">Emel &amp; Pertanyaan Korporat</h4>
-                <a href="mailto:korban@pijmfg.com" className="mt-0.5 block font-mono text-xs text-primary hover:underline">
-                  korban@pijmfg.com
-                </a>
-                <div className="mt-1 text-[11px] text-on-surface-variant">Talian Meja Bantuan: +60 7-598 1448</div>
-              </div>
-            </div>
-            <div className="pt-2 text-[11px] font-medium text-primary">Invois rasmi &amp; e-Sijil disediakan</div>
-          </div>
-        </div>
+        <ContactCards />
 
         <HomeConsultationForm />
       </section>
