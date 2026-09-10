@@ -72,13 +72,13 @@ const KATEGORI = [
 export default function SoalanLazimPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-      <span className="text-sm font-semibold uppercase tracking-wide text-brand-600">Soalan Lazim</span>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight text-brand-900">
+      <span className="text-sm font-semibold uppercase tracking-wide text-primary">Soalan Lazim</span>
+      <h1 className="mt-2 text-4xl font-bold tracking-tight text-on-primary-fixed">
         Ada soalan? Kami ada jawapannya.
       </h1>
-      <p className="mt-6 text-lg leading-relaxed text-foreground/70">
+      <p className="mt-6 text-lg leading-relaxed text-on-surface/70">
         Tidak jumpa jawapan yang anda cari?{' '}
-        <Link href="/hubungi-kami" className="font-medium text-brand-700 underline underline-offset-2">
+        <Link href="/hubungi-kami" className="font-medium text-primary underline underline-offset-2">
           Hubungi kami
         </Link>{' '}
         dan kami akan bantu secepat mungkin.
@@ -87,20 +87,20 @@ export default function SoalanLazimPage() {
       <div className="mt-12 space-y-10">
         {KATEGORI.map((kategori) => (
           <section key={kategori.nama}>
-            <h2 className="text-lg font-semibold text-brand-900">{kategori.nama}</h2>
-            <div className="mt-4 divide-y divide-brand-900/10 rounded-xl border border-brand-900/10 bg-white">
+            <h2 className="text-lg font-semibold text-on-primary-fixed">{kategori.nama}</h2>
+            <div className="mt-4 divide-y divide-on-primary-fixed/10 rounded-xl border border-on-primary-fixed/10 bg-white">
               {kategori.soalan.map((item) => (
-                <details key={item.q} className="group px-5 py-4 open:bg-brand-50/50">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-brand-900 marker:content-none">
+                <details key={item.q} className="group px-5 py-4 open:bg-primary-fixed/50">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-on-primary-fixed marker:content-none">
                     {item.q}
                     <span
                       aria-hidden
-                      className="shrink-0 text-brand-600 transition-transform group-open:rotate-45"
+                      className="shrink-0 text-primary transition-transform group-open:rotate-45"
                     >
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-foreground/70">{item.a}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-on-surface/70">{item.a}</p>
                 </details>
               ))}
             </div>

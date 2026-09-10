@@ -62,12 +62,12 @@ function Langkah({ items }: { items: { tajuk: string; teks: string }[] }) {
     <ol className="mt-8 space-y-6">
       {items.map((item, i) => (
         <li key={item.tajuk} className="flex gap-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
             {i + 1}
           </span>
           <div>
-            <h3 className="font-semibold text-brand-900">{item.tajuk}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-foreground/70">{item.teks}</p>
+            <h3 className="font-semibold text-on-primary-fixed">{item.tajuk}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-on-surface/70">{item.teks}</p>
           </div>
         </li>
       ))}
@@ -78,11 +78,11 @@ function Langkah({ items }: { items: { tajuk: string; teks: string }[] }) {
 export default function CaraKorbanPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-      <span className="text-sm font-semibold uppercase tracking-wide text-brand-600">Cara Korban</span>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight text-brand-900">
+      <span className="text-sm font-semibold uppercase tracking-wide text-primary">Cara Korban</span>
+      <h1 className="mt-2 text-4xl font-bold tracking-tight text-on-primary-fixed">
         Bagaimana proses tempahan berfungsi
       </h1>
-      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-foreground/70">
+      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-on-surface/70">
         Proses berbeza sedikit bergantung kepada pakej yang anda pilih. Ikuti
         langkah di bawah mengikut pakej yang berkaitan.
       </p>
@@ -96,30 +96,30 @@ export default function CaraKorbanPage() {
         />
       </div>
 
-      <section className="mt-14 rounded-2xl border border-brand-900/10 bg-white p-8">
-        <h2 className="text-2xl font-semibold text-brand-900">Korban Barakah</h2>
-        <p className="mt-1 text-sm text-foreground/60">Terbuka kepada orang ramai</p>
+      <section className="mt-14 rounded-2xl border border-on-primary-fixed/10 bg-white p-8">
+        <h2 className="text-2xl font-semibold text-on-primary-fixed">Korban Barakah</h2>
+        <p className="mt-1 text-sm text-on-surface/60">Terbuka kepada orang ramai</p>
         <Langkah items={BARAKAH_LANGKAH} />
       </section>
 
-      <section className="mt-10 rounded-2xl border border-brand-900/10 bg-white p-8">
-        <h2 className="text-2xl font-semibold text-brand-900">Korban Prihatin</h2>
-        <p className="mt-1 text-sm text-foreground/60">Khusus kakitangan PIJ Manufacturing</p>
+      <section className="mt-10 rounded-2xl border border-on-primary-fixed/10 bg-white p-8">
+        <h2 className="text-2xl font-semibold text-on-primary-fixed">Korban Prihatin</h2>
+        <p className="mt-1 text-sm text-on-surface/60">Khusus kakitangan PIJ Manufacturing</p>
         <Langkah items={PRIHATIN_LANGKAH} />
       </section>
 
-      <div className="mt-14 flex flex-col items-center gap-4 rounded-2xl bg-brand-50 px-8 py-10 text-center">
-        <h2 className="text-xl font-semibold text-brand-900">Ada soalan sebelum menempah?</h2>
+      <div className="mt-14 flex flex-col items-center gap-4 rounded-2xl bg-primary-fixed px-8 py-10 text-center">
+        <h2 className="text-xl font-semibold text-on-primary-fixed">Ada soalan sebelum menempah?</h2>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link
             href="/soalan-lazim"
-            className="rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800"
+            className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-on-primary-fixed-variant"
           >
             Soalan Lazim
           </Link>
           <Link
             href="/hubungi-kami"
-            className="rounded-full border border-brand-700/30 px-6 py-3 text-sm font-semibold text-brand-800 hover:bg-white"
+            className="rounded-full border border-primary/30 px-6 py-3 text-sm font-semibold text-on-primary-fixed-variant hover:bg-white"
           >
             Hubungi Kami
           </Link>

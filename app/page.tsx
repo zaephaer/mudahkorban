@@ -45,16 +45,16 @@ const LANGKAH = [
 export default function HomePage() {
   return (
     <>
-      <section className="bg-gradient-to-b from-brand-50 to-background">
+      <section className="bg-gradient-to-b from-primary-fixed to-background">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-28">
           <div className="flex flex-col items-start gap-6">
-            <span className="rounded-full bg-brand-100 px-4 py-1 text-sm font-medium text-brand-800">
+            <span className="rounded-full bg-primary-fixed px-4 py-1 text-sm font-medium text-on-primary-fixed-variant">
               Program Korban &amp; Qurban PIJ Manufacturing
             </span>
-            <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-brand-900 sm:text-5xl">
+            <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-on-primary-fixed sm:text-5xl">
               Tempah ibadah korban anda dengan mudah, telus, dan dipercayai.
             </h1>
-            <p className="max-w-xl text-lg leading-relaxed text-foreground/70">
+            <p className="max-w-xl text-lg leading-relaxed text-on-surface/70">
               Mudah Korban membantu anda menunaikan ibadah korban tanpa kerumitan
               &mdash; daripada pemilihan pakej sehingga e-sijil, semuanya dalam
               satu platform.
@@ -62,13 +62,13 @@ export default function HomePage() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link
                 href="#pakej"
-                className="rounded-full bg-brand-700 px-6 py-3 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800"
+                className="rounded-full bg-primary px-6 py-3 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-on-primary-fixed-variant"
               >
                 Lihat Pakej Korban
               </Link>
               <Link
                 href="/cara-korban"
-                className="rounded-full border border-brand-700/30 px-6 py-3 text-center text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-50"
+                className="rounded-full border border-primary/30 px-6 py-3 text-center text-sm font-semibold text-on-primary-fixed-variant transition-colors hover:bg-primary-fixed"
               >
                 Bagaimana Ia Berfungsi
               </Link>
@@ -89,8 +89,8 @@ export default function HomePage() {
 
       <section id="pakej" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-brand-900">Pakej Korban</h2>
-          <p className="mt-3 text-foreground/70">
+          <h2 className="text-3xl font-bold tracking-tight text-on-primary-fixed">Pakej Korban</h2>
+          <p className="mt-3 text-on-surface/70">
             Dua pilihan penyertaan mengikut kelayakan dan keperluan anda.
           </p>
         </div>
@@ -99,7 +99,7 @@ export default function HomePage() {
           {PAKEJ.map((pakej) => (
             <div
               key={pakej.nama}
-              className="flex flex-col overflow-hidden rounded-2xl border border-brand-900/10 bg-white shadow-sm"
+              className="flex flex-col overflow-hidden rounded-2xl border border-on-primary-fixed/10 bg-white shadow-sm"
             >
               <Image
                 src={pakej.gambar}
@@ -108,13 +108,13 @@ export default function HomePage() {
                 className="h-auto w-full"
               />
               <div className="flex flex-1 flex-col p-8">
-                <h3 className="text-xl font-semibold text-brand-900">{pakej.nama}</h3>
-                <p className="mt-1 text-sm font-medium text-accent-600">{pakej.untuk}</p>
-                <p className="mt-4 text-sm leading-relaxed text-foreground/70">{pakej.penerangan}</p>
-                <ul className="mt-6 space-y-2 text-sm text-foreground/80">
+                <h3 className="text-xl font-semibold text-on-primary-fixed">{pakej.nama}</h3>
+                <p className="mt-1 text-sm font-medium text-secondary">{pakej.untuk}</p>
+                <p className="mt-4 text-sm leading-relaxed text-on-surface/70">{pakej.penerangan}</p>
+                <ul className="mt-6 space-y-2 text-sm text-on-surface/80">
                   {pakej.ciri.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span aria-hidden className="mt-1 text-brand-600">
+                      <span aria-hidden className="mt-1 text-primary">
                         &#10003;
                       </span>
                       {item}
@@ -123,7 +123,7 @@ export default function HomePage() {
                 </ul>
                 <Link
                   href="/cara-korban"
-                  className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                  className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-on-primary-fixed-variant"
                 >
                   Ketahui lebih lanjut
                   <span aria-hidden>&rarr;</span>
@@ -134,19 +134,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-brand-900/[.03]">
+      <section className="bg-on-primary-fixed/[.03]">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-brand-900">Proses Ringkas, 4 Langkah</h2>
+            <h2 className="text-3xl font-bold tracking-tight text-on-primary-fixed">Proses Ringkas, 4 Langkah</h2>
           </div>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {LANGKAH.map((langkah, i) => (
               <div key={langkah.tajuk}>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
                   {i + 1}
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-brand-900">{langkah.tajuk}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/70">{langkah.teks}</p>
+                <h3 className="mt-4 text-base font-semibold text-on-primary-fixed">{langkah.tajuk}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-on-surface/70">{langkah.teks}</p>
               </div>
             ))}
           </div>
@@ -154,16 +154,16 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center gap-6 rounded-2xl bg-brand-700 px-8 py-14 text-center text-white">
+        <div className="flex flex-col items-center gap-6 rounded-2xl bg-primary px-8 py-14 text-center text-white">
           <h2 className="text-2xl font-bold sm:text-3xl">Sedia untuk menunaikan ibadah korban anda?</h2>
-          <p className="max-w-xl text-brand-50/90">
+          <p className="max-w-xl text-primary-fixed/90">
             Semak Soalan Lazim atau hubungi kami jika anda memerlukan bantuan
             sebelum membuat tempahan.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href="/soalan-lazim"
-              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-800 hover:bg-brand-50"
+              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-on-primary-fixed-variant hover:bg-primary-fixed"
             >
               Soalan Lazim
             </Link>

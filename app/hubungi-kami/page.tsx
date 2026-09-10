@@ -35,39 +35,39 @@ const SALURAN = [
 export default function HubungiKamiPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-      <span className="text-sm font-semibold uppercase tracking-wide text-brand-600">Hubungi Kami</span>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight text-brand-900">
+      <span className="text-sm font-semibold uppercase tracking-wide text-primary">Hubungi Kami</span>
+      <h1 className="mt-2 text-4xl font-bold tracking-tight text-on-primary-fixed">
         Kami sedia membantu
       </h1>
-      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-foreground/70">
+      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-on-surface/70">
         Ada pertanyaan mengenai tempahan, pembayaran, atau penyertaan Korban
         Prihatin? Hubungi kami melalui saluran di bawah.
       </p>
 
       <div className="mt-12 grid gap-6 sm:grid-cols-3">
         {SALURAN.map((saluran) => (
-          <div key={saluran.tajuk} className="rounded-xl border border-brand-900/10 bg-white p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-600">
+          <div key={saluran.tajuk} className="rounded-xl border border-on-primary-fixed/10 bg-white p-6">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">
               {saluran.tajuk}
             </h2>
             {saluran.href ? (
-              <a href={saluran.href} className="mt-2 block font-medium text-brand-900 hover:text-brand-700">
+              <a href={saluran.href} className="mt-2 block font-medium text-on-primary-fixed hover:text-primary">
                 {saluran.nilai}
               </a>
             ) : (
-              <p className="mt-2 font-medium text-brand-900">{saluran.nilai}</p>
+              <p className="mt-2 font-medium text-on-primary-fixed">{saluran.nilai}</p>
             )}
-            <p className="mt-1 text-xs text-foreground/50">({saluran.nota})</p>
+            <p className="mt-1 text-xs text-on-surface/50">({saluran.nota})</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-14 rounded-2xl bg-brand-50 p-8">
-        <h2 className="text-xl font-semibold text-brand-900">Sebelum menghubungi kami</h2>
-        <p className="mt-2 text-sm leading-relaxed text-foreground/70">
+      <div className="mt-14 rounded-2xl bg-primary-fixed p-8">
+        <h2 className="text-xl font-semibold text-on-primary-fixed">Sebelum menghubungi kami</h2>
+        <p className="mt-2 text-sm leading-relaxed text-on-surface/70">
           Banyak soalan biasa mengenai pakej, pembayaran, dan e-sijil telah
           dijawab di halaman{' '}
-          <Link href="/soalan-lazim" className="font-medium text-brand-700 underline underline-offset-2">
+          <Link href="/soalan-lazim" className="font-medium text-primary underline underline-offset-2">
             Soalan Lazim
           </Link>
           . Semak dahulu — mungkin jawapan anda sudah tersedia di sana.
