@@ -15,6 +15,10 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Prisma 7's config loader needs DATABASE_URL_UNPOOLED to resolve just to parse
+# prisma.config.ts — even for `generate`, which never actually connects to a DB.
+# A placeholder is enough; the real value is supplied at runtime.
+RUN DATABASE_URL_UNPOOLED="postgresql://user:password@localhost:5432/placeholder" pnpm prisma generate
 RUN pnpm build
 
 # ---- Runner: minimal production image ----
