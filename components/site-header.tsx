@@ -3,14 +3,21 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { signOut, useSession } from 'next-auth/react';
 import { MudahKorbanLogo } from './mudah-korban-logo';
+
+function getInitials(name?: string | null) {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  const initials = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2);
+  return initials.toUpperCase();
+}
 
 const NAV_LINKS = [
   { href: '/', label: 'Utama', icon: 'home' },
   { href: '/pakej-korban', label: 'Pakej Korban', icon: 'sell' },
+  { href: '/katalog', label: 'Katalog', icon: 'grid_view' },
   { href: '/cara-korban', label: 'Cara Korban', icon: 'format_list_numbered' },
-  { href: '/tentang-kami', label: 'Tentang Kami', icon: 'info' },
-  { href: '/soalan-lazim', label: 'Soalan Lazim', icon: 'help_outline' },
   { href: '/hubungi-kami', label: 'Hubungi Kami', icon: 'contact_support' },
   { href: '/admin', label: 'Portal Admin', icon: 'admin_panel_settings' },
 ] as const;
@@ -18,6 +25,7 @@ const NAV_LINKS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { data: session, status } = useSession();
 
   return (
     <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-xl supports-[backdrop-filter]:bg-surface/80 shadow-[0_2px_12px_rgba(7,111,76,0.08)]">
@@ -71,6 +79,38 @@ export function SiteHeader() {
               <span className="material-symbols-outlined text-lg leading-none">receipt_long</span>
               Tempahan Saya
             </Link>
+
+            {status === 'authenticated' ? (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  href="/profil"
+                  className="flex items-center gap-2 rounded-xl border border-outline-variant/30 bg-surface-container-low px-2 py-1.5 pr-3 transition-colors hover:bg-surface-container"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-on-primary">
+                    {getInitials(session.user?.name)}
+                  </span>
+                  <span className="max-w-28 truncate text-xs font-semibold text-on-surface">
+                    {session.user?.name}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => signOut({ callbackUrl: '/' })}
+                  aria-label="Log Keluar"
+                  title="Log Keluar"
+                  className="flex items-center justify-center rounded-xl border border-outline-variant/30 bg-surface-container-low p-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-lg leading-none">logout</span>
+                </button>
+              </div>
+            ) : status === 'unauthenticated' ? (
+              <Link
+                href="/log-masuk"
+                className="hidden items-center gap-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low px-3 py-2 text-xs font-bold text-primary hover:bg-surface-container sm:inline-flex"
+              >
+                Log Masuk
+              </Link>
+            ) : null}
 
             <button
               type="button"
@@ -160,6 +200,40 @@ export function SiteHeader() {
               <span className="material-symbols-outlined text-xl">receipt_long</span>
               Tempahan Saya
             </Link>
+            {status === 'authenticated' ? (
+              <>
+                <Link
+                  href="/profil"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low px-3.5 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">
+                    {getInitials(session.user?.name)}
+                  </span>
+                  <span className="truncate">{session.user?.name}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    signOut({ callbackUrl: '/' });
+                  }}
+                  className="flex items-center gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low px-3.5 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container"
+                >
+                  <span className="material-symbols-outlined text-xl">logout</span>
+                  Log Keluar
+                </button>
+              </>
+            ) : status === 'unauthenticated' ? (
+              <Link
+                href="/log-masuk"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low px-3.5 py-2.5 text-sm font-semibold text-primary hover:bg-surface-container"
+              >
+                <span className="material-symbols-outlined text-xl">login</span>
+                Log Masuk
+              </Link>
+            ) : null}
             <a
               href="https://wa.me/60197781448"
               target="_blank"

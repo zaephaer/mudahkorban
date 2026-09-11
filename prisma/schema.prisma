@@ -30,6 +30,8 @@ model User {
   noKadPengenalan String   @unique // IC number
   noTelefon       String
   emel            String   @unique
+  passwordHash    String
+  role            String   @default("CUSTOMER") // "CUSTOMER" | "ADMIN" — no admin UI built yet, reserving the column
   alamatPenuh     String?
   negeri          String?
   bandarDaerah    String?

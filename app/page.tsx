@@ -142,13 +142,12 @@ export default function HomePage() {
             </div>
 
             <h1 className="text-balance font-display text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
-              Ibadah Korban Mudah, Telus &amp; Patuh Syariah Bersama PIJM
+              Ibadah Korban Mudah &amp; Telus bersama PIJM
             </h1>
 
             <p className="max-w-2xl text-sm leading-relaxed text-primary-fixed/90 md:text-base">
-              Pilih lembu bertag individu mengikut baka dan timbangan sebenar, laksanakan akad
-              wakalah digital, dan pantau status sembelihan rantaian sejuk DVS terus dari ladang
-              ternakan berpusat Kulai-Senai.
+              Kami berpengalaman lebih 5 tahun menguruskan ibadah korban dan aqiqah di Johor —
+              mudah ditempah, telus direkod, dan patuh Syariah dari ladang sehingga ke tangan anda.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">

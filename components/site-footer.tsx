@@ -102,7 +102,12 @@ export function SiteFooter() {
         {/* Bottom bar */}
         <div className="flex flex-col gap-2 border-t border-white/15 pt-6 text-[11px] text-primary-fixed/70 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {year} PIJ Manufacturing Sdn. Bhd. (Anak Syarikat PIJ Holdings Sdn. Bhd.). Hak cipta terpelihara.</p>
-          <p>Mudah Korban &mdash; dibina untuk memudahkan ibadah korban anda.</p>
+          <div className="flex items-center gap-4">
+            <Link href="/notis-pdpa" className="hover:text-white transition-colors">
+              Notis PDPA
+            </Link>
+            <p>Mudah Korban &mdash; dibina untuk memudahkan ibadah korban anda.</p>
+          </div>
         </div>
       </div>
     </footer>
