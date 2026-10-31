@@ -2,9 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { signOut, useSession } from 'next-auth/react';
+import { BOOKING_DEADLINE_DATE, BOOKING_DEADLINE_LABEL, daysUntil } from '@/lib/installment-calculator';
 import { MudahKorbanLogo } from './mudah-korban-logo';
+
+const noopSubscribe = () => () => {};
 
 function getInitials(name?: string | null) {
   if (!name) return '?';
@@ -26,6 +29,12 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { data: session, status } = useSession();
+  // null on the server / first paint, so the server HTML and hydration always match.
+  const daysLeft = useSyncExternalStore(
+    noopSubscribe,
+    () => daysUntil(BOOKING_DEADLINE_DATE),
+    () => null,
+  );
   const visibleNavLinks = NAV_LINKS.filter(
     (link) => link.href !== '/admin' || session?.user?.role === 'ADMIN',
   );
@@ -38,8 +47,13 @@ export function SiteHeader() {
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-secondary-container animate-pulse" />
             <span className="truncate">
-              Tarikh Akhir Tempahan: 3 Mei 2027 &middot; Hari Raya Haji: 17 Mei 2027
+              Tarikh Akhir Tempahan: {BOOKING_DEADLINE_LABEL} &middot; Hari Raya Haji: 17 Mei 2027
             </span>
+            {daysLeft !== null && daysLeft >= 0 && (
+              <span className="shrink-0 rounded-full bg-secondary-container px-2 py-0.5 text-[11px] font-extrabold text-on-secondary-container">
+                {daysLeft === 0 ? 'Hari terakhir!' : `${daysLeft} hari lagi!`}
+              </span>
+            )}
           </div>
           <span className="hidden sm:flex items-center gap-1 text-[11px] text-primary-fixed shrink-0">
             <span className="material-symbols-outlined text-sm">verified</span>

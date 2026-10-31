@@ -5,6 +5,18 @@ export const TARGET_AIDILADHA_DATE = new Date(2027, 4, 17); // 17 Mei 2027 (Mont
 export const TARGET_AIDILADHA_LABEL = '17 Mei 2027';
 export const TARGET_CUTOFF_H14_DATE = '3 Mei 2027'; // 14 hari sebelum 17 Mei 2027
 
+/** Tarikh akhir tempahan (ikut dokumen FAQ pelanggan, 30 Okt 2026). */
+export const BOOKING_DEADLINE_DATE = new Date(2027, 4, 1); // 1 Mei 2027
+export const BOOKING_DEADLINE_LABEL = '1 Mei 2027';
+
+/** Bilangan hari kalendar dari `from` hingga `target` (0 pada hari itu, negatif selepasnya). */
+export function daysUntil(target: Date, from: Date = new Date()): number {
+  const day = 24 * 60 * 60 * 1000;
+  const a = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate());
+  const b = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+  return Math.round((a - b) / day);
+}
+
 export interface MonthOption {
   months: number;
   label: string;
