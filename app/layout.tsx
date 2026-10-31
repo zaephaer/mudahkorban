@@ -23,11 +23,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Mudah Korban — PIJ Manufacturing',
+    default: 'Mudah Korban — PIJ Ventures',
     template: '%s | Mudah Korban',
   },
   description:
-    'Platform tempahan Korban & Qurban rasmi PIJ Manufacturing — Korban Barakah dan Korban Prihatin.',
+    'Platform tempahan Korban & Qurban rasmi PIJ Ventures — Korban Barakah dan Korban Prihatin.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

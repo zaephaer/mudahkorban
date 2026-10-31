@@ -98,7 +98,7 @@ export function MudahKorbanLogo({
                 isDark ? 'text-amber-300' : 'text-[#005a2e]'
               }`}
             >
-              PIJ Manufacturing
+              PIJ Ventures
             </span>
           </div>
         )}

@@ -8,7 +8,7 @@ import ladangMakan from '../../images/WhatsApp Image 2026-09-09 at 4.50.22 PM.jp
 export const metadata: Metadata = {
   title: 'Tentang Kami',
   description:
-    'Ketahui lebih lanjut tentang program Korban & Qurban PIJ Manufacturing dan misi Mudah Korban.',
+    'Ketahui lebih lanjut tentang program Korban & Qurban PIJ Ventures dan misi Mudah Korban.',
 };
 
 const NILAI = [
@@ -18,7 +18,7 @@ const NILAI = [
   },
   {
     tajuk: 'Dipercayai',
-    teks: 'Diselia terus oleh PIJ Manufacturing dengan proses agihan yang jelas dan bertanggungjawab.',
+    teks: 'Diselia terus oleh PIJ Ventures dengan proses agihan yang jelas dan bertanggungjawab.',
   },
   {
     tajuk: 'Mudah',
@@ -31,11 +31,11 @@ export default function TentangKamiPage() {
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Tentang Kami</div>
       <h1 className="font-display text-2xl font-extrabold text-on-surface md:text-3xl">
-        Mudah Korban, oleh PIJ Manufacturing
+        Mudah Korban, oleh PIJ Ventures
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-on-surface-variant md:text-base">
         Mudah Korban ialah platform tempahan Korban &amp; Qurban rasmi PIJ
-        Manufacturing, dibina untuk memudahkan orang ramai dan kakitangan PIJM
+        Ventures, dibina untuk memudahkan orang ramai dan kakitangan PIJV
         menunaikan ibadah korban dengan yakin dan tanpa kerumitan. Kandungan
         penuh mengenai latar belakang syarikat dan sejarah program akan
         dikemas kini sebaik sahaja diterima daripada Pasukan Pemasaran PIJ.
@@ -45,7 +45,7 @@ export default function TentangKamiPage() {
         <div className="relative h-64 overflow-hidden rounded-2xl sm:col-span-3 sm:h-80">
           <Image
             src={ladangShed}
-            alt="Bangsal ternakan korban di ladang PIJ Manufacturing"
+            alt="Bangsal ternakan korban di ladang PIJ Ventures"
             fill
             sizes="(min-width: 640px) 34rem, 100vw"
             className="object-cover"
@@ -54,7 +54,7 @@ export default function TentangKamiPage() {
         <div className="relative h-64 overflow-hidden rounded-2xl sm:col-span-2 sm:h-80">
           <Image
             src={ladangMakan}
-            alt="Lembu bertag sedang diberi makan di ladang PIJ Manufacturing"
+            alt="Lembu bertag sedang diberi makan di ladang PIJ Ventures"
             fill
             sizes="(min-width: 640px) 22rem, 100vw"
             className="object-cover"
@@ -87,7 +87,7 @@ export default function TentangKamiPage() {
           <div>
             <dt className="font-display text-sm font-bold text-on-surface">Korban Prihatin</dt>
             <dd className="mt-1 text-sm leading-relaxed text-on-surface-variant">
-              Khusus untuk kakitangan PIJ Manufacturing melalui potongan gaji
+              Khusus untuk kakitangan PIJ Ventures melalui potongan gaji
               bulanan.
             </dd>
           </div>

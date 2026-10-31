@@ -22,7 +22,7 @@ export function SiteFooter() {
           <div className="space-y-4">
             <MudahKorbanLogo variant="dark" size="sm" />
             <p className="text-xs leading-relaxed text-primary-fixed/80">
-              Platform tempahan Korban &amp; Qurban rasmi PIJ Manufacturing. Kandungan penuh
+              Platform tempahan Korban &amp; Qurban rasmi PIJ Ventures. Kandungan penuh
               (teks BM rasmi) sedang menunggu serahan daripada Pasukan Pemasaran PIJ &mdash;
               lihat WBS&nbsp;2.7.
             </p>
@@ -88,7 +88,7 @@ export function SiteFooter() {
               ))}
             </div>
             <a
-              href="https://wa.me/60197781448"
+              href="https://wa.me/60196362640"
               target="_blank"
               rel="noreferrer"
               className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"
@@ -101,7 +101,7 @@ export function SiteFooter() {
 
         {/* Bottom bar */}
         <div className="flex flex-col gap-2 border-t border-white/15 pt-6 text-[11px] text-primary-fixed/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {year} PIJ Manufacturing Sdn. Bhd. (Anak Syarikat PIJ Holdings Sdn. Bhd.). Hak cipta terpelihara.</p>
+          <p>&copy; {year} PIJ Ventures Sdn. Bhd. (Anak Syarikat PIJ Holdings Sdn. Bhd.). Hak cipta terpelihara.</p>
           <div className="flex items-center gap-4">
             <Link href="/notis-pdpa" className="hover:text-white transition-colors">
               Notis PDPA

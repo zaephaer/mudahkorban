@@ -16,7 +16,6 @@ interface Cattle {
   id: string;
   tag: string;
   name: string;
-  breed: string;
   grade: string;
   subGrade: string;
   farmLocation: string;
@@ -35,7 +34,6 @@ interface CartItem {
   cattleId: string;
   cattleTag: string;
   shareNumber: number;
-  breed: string;
   grade: string;
   price: number;
 }
@@ -46,11 +44,10 @@ const CATTLE_LIST: Cattle[] = [
   {
     id: 'MY-A014',
     tag: 'Tag #MY-A014',
-    name: 'Lembu Brahman Cross #MY-A014',
-    breed: 'Brahman Cross',
+    name: 'Lembu #MY-A014',
     grade: 'Gred A',
     subGrade: 'Sederhana Besar',
-    farmLocation: 'PIJM Senai Farm Yard 3',
+    farmLocation: 'PIJV Senai Farm Yard 3',
     pricePerShare: 1400,
     estimatedWeight: '380 - 410 kg',
     age: '2 Tahun 4 Bln',
@@ -72,11 +69,10 @@ const CATTLE_LIST: Cattle[] = [
   {
     id: 'MY-SA003',
     tag: 'Tag #MY-SA003',
-    name: 'Lembu Limousin Cross #MY-SA003',
-    breed: 'Limousin Cross',
+    name: 'Lembu #MY-SA003',
     grade: 'Gred Super A',
     subGrade: 'Premium Sado',
-    farmLocation: 'PIJM Senai Stud 1',
+    farmLocation: 'PIJV Senai Stud 1',
     pricePerShare: 1800,
     estimatedWeight: '480 - 520 kg',
     age: '2 Tahun 8 Bln',
@@ -98,11 +94,10 @@ const CATTLE_LIST: Cattle[] = [
   {
     id: 'MY-B007',
     tag: 'Tag #MY-B007',
-    name: 'Lembu Tempatan KK Cross #MY-B007',
-    breed: 'Tempatan KK Cross',
+    name: 'Lembu #MY-B007',
     grade: 'Gred B',
     subGrade: 'Tempatan Padat',
-    farmLocation: 'PIJM Mukim Kulai',
+    farmLocation: 'PIJV Mukim Kulai',
     pricePerShare: 850,
     estimatedWeight: '290 - 320 kg',
     age: '2 Tahun 1 Bln',
@@ -111,7 +106,7 @@ const CATTLE_LIST: Cattle[] = [
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDEIhiPjXtbT51WOXNXbk1L5WOzEbGOP-PARSuiwhnWmg-tQeSWoaPtm1xvOmn_MaT9O1ha4F35edmxb0VJ_lEwg6INhndn3Du6SSsOW5WC2Si5TSb-LLfwYWab4vwGN_r_MosENpd1T1ioPuTBJ7YBUA8KBwpcZspTxYA6x76Wlc25lZUWphJgEgyUqWe56f_MQxN-gP7jnBeFV0VWxgZimJzs7GPYMcaqJm8OTnaTYSmeHKM3iNSU',
     dvsCertNumber: 'DVS-JHR-7721',
     healthStatus: 'Korban Prihatin 100% Sedekah Asnaf',
-    note: '5 bahagian telah dikhaskan & dibiayai di bawah Peruntukan Dana Korban Prihatin Asnaf PIJM.',
+    note: '5 bahagian telah dikhaskan & dibiayai di bawah Peruntukan Dana Korban Prihatin Asnaf PIJV.',
     shares: [
       { shareNumber: 1, status: 'prihatin', holderName: 'Prihatin MAIJ' },
       { shareNumber: 2, status: 'prihatin', holderName: 'Prihatin MAIJ' },
@@ -157,7 +152,6 @@ export function KatalogLembuMock() {
           cattleId: cattle.id,
           cattleTag: cattle.tag,
           shareNumber,
-          breed: cattle.breed,
           grade: cattle.grade,
           price: cattle.pricePerShare,
         },
@@ -169,7 +163,6 @@ export function KatalogLembuMock() {
     const matchesGrade = filterGrade === 'Semua' || c.grade === filterGrade;
     const matchesSearch =
       c.tag.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.breed.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesGrade && matchesSearch;
   });
@@ -203,7 +196,7 @@ export function KatalogLembuMock() {
             Pilihan Lembu Bertag Individu
           </h1>
           <p className="max-w-xl text-xs text-on-surface-variant">
-            Pilih ternakan sebenar dengan jaminan rupa baka, rekod kesihatan veterinar, dan slot
+            Pilih ternakan sebenar dengan rekod kesihatan veterinar, dan slot
             7-bahagian telus.
           </p>
         </div>
@@ -216,7 +209,7 @@ export function KatalogLembuMock() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari No. Tag (#MY-A014) atau baka..."
+            placeholder="Cari No. Tag (#MY-A014)..."
             className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
@@ -299,7 +292,7 @@ export function KatalogLembuMock() {
                       <div>
                         <h3 className="font-display text-lg font-bold text-on-surface">{cattle.name}</h3>
                         <p className="text-xs font-medium text-on-surface-variant">
-                          Baka: {cattle.breed} &middot; Umur: {cattle.age}
+                          Umur: {cattle.age}
                         </p>
                       </div>
 
@@ -473,7 +466,7 @@ export function KatalogLembuMock() {
                         <span>Bahagian #{item.shareNumber}</span>
                       </div>
                       <div className="text-[11px] text-on-surface-variant">
-                        {item.breed} ({item.grade})
+                        {item.grade}
                       </div>
                       <div className="mt-0.5 font-display font-bold text-primary">
                         RM {item.price.toLocaleString('ms-MY')}

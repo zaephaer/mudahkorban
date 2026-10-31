@@ -59,7 +59,7 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2 shrink-0">
             <a
-              href="https://wa.me/60197781448"
+              href="https://wa.me/60196362640"
               target="_blank"
               rel="noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-outline-variant/30 bg-surface-container px-3.5 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
@@ -235,7 +235,7 @@ export function SiteHeader() {
               </Link>
             ) : null}
             <a
-              href="https://wa.me/60197781448"
+              href="https://wa.me/60196362640"
               target="_blank"
               rel="noreferrer"
               className="mt-2 flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-on-primary hover:bg-primary-container"

@@ -6,7 +6,7 @@ export default function NotisPdpaPage() {
         <p>
           <strong>DRAF &mdash; belum disahkan.</strong> Kandungan notis ini adalah templat asas
           mengikut keperluan Seksyen 7 Akta Perlindungan Data Peribadi 2010 (PDPA). Ia{' '}
-          <strong>wajib disemak dan disahkan oleh PIJ Manufacturing Sdn. Bhd. / peguam/pegawai
+          <strong>wajib disemak dan disahkan oleh PIJ Ventures Sdn. Bhd. / peguam/pegawai
           pematuhan</strong> sebelum digunakan secara rasmi &mdash; terutamanya butiran tempoh
           simpan, pihak ketiga sebenar, dan maklumat hubungan Pegawai Perlindungan Data.
         </p>
@@ -76,7 +76,7 @@ export default function NotisPdpaPage() {
           <p>
             Data peribadi disimpan selagi akaun anda aktif dan tempoh selepasnya mengikut
             keperluan rekod kewangan/perundangan yang berkuat kuasa.{' '}
-            <em>[Tempoh tepat belum disahkan &mdash; rujuk akauntan/peguam PIJM.]</em>
+            <em>[Tempoh tepat belum disahkan &mdash; rujuk akauntan/peguam PIJV.]</em>
           </p>
         </section>
 

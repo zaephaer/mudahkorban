@@ -93,9 +93,11 @@ export function BookingForm({ pakejList }: { pakejList: Pakej[] }) {
               }`}
             >
               <p className="font-display text-sm font-bold text-on-surface">{p.namaGred}</p>
-              <p className="mt-0.5 text-xs text-on-surface-variant">
-                {p.beratMinKg}-{p.beratMaxKg} kg
-              </p>
+              {p.beratMinKg != null && p.beratMaxKg != null && (
+                <p className="mt-0.5 text-xs text-on-surface-variant">
+                  {p.beratMinKg}-{p.beratMaxKg} kg
+                </p>
+              )}
               <p className="mt-2 font-display text-lg font-extrabold text-primary">
                 RM {Number(p.harga).toLocaleString('ms-MY')}
               </p>

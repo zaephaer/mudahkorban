@@ -27,7 +27,7 @@ export function HomeFaq() {
           Soalan Lazim (FAQ)
         </span>
         <h3 className="font-display text-xl font-bold text-on-surface md:text-2xl">
-          Semua Yang Anda Perlu Tahu Tentang Program Korban PIJM
+          Semua Yang Anda Perlu Tahu Tentang Program Korban PIJV
         </h3>
         <p className="text-xs leading-relaxed text-on-surface-variant">
           Kami sedia menjawab soalan anda dengan telus dan jujur. &ldquo;Berkorban kerana Allah,
@@ -112,7 +112,7 @@ export function HomeFaq() {
                   Reset Carian
                 </button>
                 <a
-                  href="https://wa.me/60197781448"
+                  href="https://wa.me/60196362640"
                   target="_blank"
                   rel="noreferrer"
                   className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-bold text-on-primary hover:bg-primary-container"
@@ -150,7 +150,7 @@ export function HomeFaq() {
                     </span>
                   </button>
                   {isOpen && (
-                    <div className="border-t border-outline-variant/20 px-4 pb-5 pt-3.5 text-xs leading-relaxed text-on-surface-variant md:px-5">
+                    <div className="border-t border-outline-variant/20 px-4 pb-5 pt-3.5 text-xs leading-relaxed whitespace-pre-line text-on-surface-variant md:px-5">
                       {faq.answer}
                     </div>
                   )}
@@ -195,7 +195,7 @@ export function HomeFaq() {
               tanggungjawab. Amanah anda, ibadah mereka.&rdquo;
             </blockquote>
             <div className="border-t border-white/10 pt-1 text-[10px] text-white/60">
-              PIJ Manufacturing Sdn. Bhd. &bull; Johor
+              PIJ Ventures Sdn. Bhd. &bull; Johor
             </div>
           </div>
 
@@ -209,13 +209,13 @@ export function HomeFaq() {
             </p>
             <div className="space-y-1.5 pt-1">
               <a
-                href="https://wa.me/60197781448"
+                href="https://wa.me/60196362640"
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"
               >
                 <span className="material-symbols-outlined text-sm">chat</span>
-                WhatsApp: +60 19-778 1448
+                WhatsApp: +60 19-636 2640
               </a>
               <a
                 href="mailto:korban@pijmfg.com"

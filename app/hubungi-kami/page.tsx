@@ -6,7 +6,7 @@ import { HomeConsultationForm } from '@/components/home-consultation-form';
 
 export const metadata: Metadata = {
   title: 'Hubungi Kami',
-  description: 'Hubungi pasukan Mudah Korban PIJ Manufacturing untuk sebarang pertanyaan.',
+  description: 'Hubungi pasukan Mudah Korban PIJ Ventures untuk sebarang pertanyaan.',
 };
 
 export default function HubungiKamiPage() {

@@ -36,7 +36,7 @@ export function AdminDashboardMock() {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-secondary px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-on-secondary">
-                Portal Pentadbir PIJM
+                Portal Pentadbir PIJV
               </span>
               <span className="flex items-center gap-1 rounded-full bg-surface/10 px-2.5 py-0.5 text-xs text-primary-fixed">
                 <span className="h-2 w-2 rounded-full bg-secondary-container" />

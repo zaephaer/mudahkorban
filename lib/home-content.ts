@@ -19,7 +19,7 @@ export interface FaqCategory {
 }
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
-  { id: 'semua', label: 'Semua Soalan', sublabel: '21 Soalan Keseluruhan', icon: 'apps' },
+  { id: 'semua', label: 'Semua Soalan', sublabel: '13 Soalan Keseluruhan', icon: 'apps' },
   { id: 'umum', label: 'Umum', sublabel: 'Maklumat Asas Korban', icon: 'info' },
   { id: 'tempahan', label: 'Tempahan & Invois', sublabel: 'Pendaftaran & IFCA', icon: 'receipt_long' },
   { id: 'ternakan', label: 'Ternakan & Kualiti', sublabel: 'Baka, Pemakanan & DVS', icon: 'pets' },
@@ -33,169 +33,105 @@ export const FAQS: FaqItem[] = [
     id: 'faq-1',
     category: 'umum',
     categoryLabel: 'Umum',
-    question: 'Apakah itu Program Korban PIJ Manufacturing?',
+    question: 'Apakah itu Program Korban PIJ Ventures (PIJV)?',
     answer:
-      'Program Korban PIJ Manufacturing ialah inisiatif ibadah korban dan aqiqah bersepadu di bawah PIJ Manufacturing Sdn. Bhd. (anak syarikat PIJ Holdings Sdn. Bhd.). Kami menguruskan rantaian menyeluruh bermula daripada pembiakan lembu di ladang sendiri di Kulai-Senai, penjagaan kesihatan DVS, penyembelihan patuh syariah, pemprosesan higienik, hingga pengagihan daging secara telus dan bersistematik.',
+      'Program Korban PIJ Ventures (sebelum ini dikenali sebagai PIJ Manufacturing) merupakan inisiatif ibadah korban dan aqiqah yang ditawarkan kepada orang ramai.\n\nProgram ini merangkumi pengurusan ternakan, penjagaan kesihatan, pelaksanaan penyembelihan mengikut hukum syarak, pemprosesan daging serta pengagihan kepada peserta atau penerima yang ditetapkan.',
   },
   {
     id: 'faq-2',
     category: 'umum',
     categoryLabel: 'Umum',
-    question: 'Apakah perbezaan antara Korban Barakah dan Korban Prihatin?',
+    question: 'Siapakah PIJ Ventures Sdn. Bhd.?',
     answer:
-      'Korban Barakah dibuka kepada individu awam dan syarikat korporat dengan pilihan gred lembu (Super A, A, dan B) serta agihan daging fleksibel (boleh ambil 1/3 bahagian sendiri atau serahkan untuk asnaf). Korban Prihatin pula merupakan inisiatif berkongsi rezeki dengan bayaran ansuran serendah RM60/bulan (selama 10 bulan) di mana 100% daging korban disalurkan kepada golongan asnaf, fakir miskin dan rumah kebajikan.',
+      'PIJ Ventures Sdn. Bhd. merupakan sebuah syarikat di bawah kumpulan PIJ Holdings Sdn. Bhd. (PIJH), iaitu cabang pelaburan dan syarikat induk perniagaan Perbadanan Islam Johor (PIJ).\n\nSebagai sebahagian daripada kumpulan korporat PIJ, PIJ Ventures meneruskan komitmen dalam bidang perniagaan dan pembangunan sosioekonomi, termasuk sektor pertanian, penternakan serta industri makanan.\n\nDengan sokongan dan pengalaman kumpulan PIJH, kami komited untuk menyediakan perkhidmatan pengurusan ibadah korban yang teratur, telus dan diyakini oleh masyarakat.',
   },
   {
     id: 'faq-3',
     category: 'umum',
     categoryLabel: 'Umum',
-    question: 'Siapa yang boleh menyertai program korban ini?',
+    question: 'Apakah perbezaan antara Korban Barakah dan Korban Prihatin?',
     answer:
-      'Program ini terbuka kepada seluruh umat Islam di Malaysia — termasuk individu, sekeluarga, kariah masjid, surau, badan korporat swasta, serta agensi kerajaan yang berhasrat melaksanakan ibadah korban dengan mudah, telus dan patuh Syariah.',
+      'Korban Barakah terbuka kepada orang awam dan syarikat korporat, dengan pelbagai pilihan gred lembu serta kaedah agihan daging mengikut pakej yang disertai.\n\nKorban Prihatin merupakan inisiatif kebajikan yang memberi peluang kepada peserta untuk berkongsi rezeki melalui sumbangan serendah RM60 sebulan sehingga 10 bulan. Keseluruhan daging korban akan disalurkan kepada golongan asnaf, fakir miskin dan mereka yang memerlukan.',
   },
   {
     id: 'faq-4',
     category: 'tempahan',
     categoryLabel: 'Tempahan & Invois',
-    question: 'Bagaimana cara untuk membuat tempahan?',
+    question: 'Bagaimanakah cara untuk membuat tempahan?',
     answer:
-      'Tempahan sangat mudah dan pantas melalui portal ini: (1) Pilih program dan bahagian lembu bertag RFID individu, (2) Masukkan maklumat penama peserta korban dan sempurnakan lafaz akad wakalah Syariah, (3) Pilih kaedah pembayaran sama ada Skim Ansuran Fleksibel atau Bayaran Penuh (FPX/Kad/DuitNow), dan (4) Terima invois kewangan rasmi serta nombor rujukan tempahan serta-merta.',
+      'Tempahan boleh dibuat dengan mudah melalui portal Mudah Korban seperti berikut:\n\n1. Pilih program dan pakej korban yang dikehendaki, termasuk bilangan bahagian atau jumlah lembu.\n2. Lengkapkan maklumat peserta dan penama korban.\n3. Sempurnakan lafaz akad wakalah mengikut panduan yang disediakan.\n4. Pilih kaedah pembayaran yang tersedia, sama ada bayaran penuh atau Skim Ansuran Fleksibel.\n5. Setelah tempahan dan pembayaran berjaya, invois rasmi serta nombor rujukan tempahan akan diberikan sebagai rekod penyertaan.',
   },
   {
     id: 'faq-5',
     category: 'tempahan',
     categoryLabel: 'Tempahan & Invois',
-    question: 'Bilakah invois rasmi akan dikeluarkan?',
+    question: 'Apakah kaedah pembayaran yang disediakan?',
     answer:
-      'Invois rasmi sistem kewangan bersepadu IFCA (Integrated Financial & Corporate Application) dijana secara automatik sejurus selepas pendaftaran tempahan selesai. Peserta boleh melihat nombor invois rasmi dan memuat turun salinan PDF rasmi pada bila-bila masa melalui portal dan e-mel.',
+      'Kaedah pembayaran yang disediakan adalah tertakluk pada saluran yang telah diaktifkan dalam portal.\n\nPilihan yang dinyatakan dalam maklumat program termasuk:\n• FPX (Perbankan Internet)\n• Kad Debit atau Kredit (Visa/Mastercard)\n• DuitNow QR\n• BayarCash\n• Pindahan bank secara manual dengan mengemukakan bukti pembayaran.\n\nSila rujuk pilihan pembayaran yang dipaparkan semasa proses tempahan.',
   },
   {
     id: 'faq-6',
-    category: 'tempahan',
-    categoryLabel: 'Tempahan & Invois',
-    question: 'Bolehkah saya membuat pembayaran secara ansuran?',
+    category: 'ternakan',
+    categoryLabel: 'Ternakan',
+    question: 'Dari manakah ternakan korban PIJV diperoleh?',
     answer:
-      'Ya, kami menyediakan Skim Ansuran Fleksibel secara bulanan. Tempoh ansuran dikira secara berundur (count-back) dari bulan pendaftaran anda sehingga tarikh akhir sebelum Hari Raya Aidiladha (17 Mei 2027) tanpa sebarang faedah tambahan atau caj tersembunyi (0% caj faedah).',
+      'Ternakan korban diperoleh dan diuruskan melalui operasi penternakan PIJV.\n\nTernakan diberikan penjagaan rapi serta diet pemakanan seimbang yang merangkumi rumput Napier segar dan makanan konsentrat bagi menyokong kesihatan serta tumbesarannya.',
   },
   {
     id: 'faq-7',
-    category: 'tempahan',
-    categoryLabel: 'Tempahan & Invois',
-    question: 'Apakah kaedah pembayaran yang disediakan?',
+    category: 'ternakan',
+    categoryLabel: 'Ternakan',
+    question: 'Bagaimanakah PIJV memastikan ternakan sihat dan berkualiti?',
     answer:
-      'Kami menyediakan pelbagai saluran transaksi dalam talian yang dilindungi penyulitan SSL 256-bit termasuk FPX (semua perbankan internet Malaysia), BayarCash, Kad Debit/Kredit (Visa/Mastercard), DuitNow QR, serta pindahan manual bank dengan fungsi muat naik slip resit rasmi.',
+      'Setiap ternakan dipantau dan diberikan penjagaan kesihatan secara berkala oleh pasukan operasi. Ternakan turut mempunyai rekod pengenalan melalui tag telinga bagi memudahkan pemantauan dan pengesanan.\n\nSebelum pelaksanaan korban, ternakan akan diperiksa bagi memastikan ia memenuhi syarat umur serta syarat fizikal yang ditetapkan oleh hukum syarak.',
   },
   {
     id: 'faq-8',
-    category: 'ternakan',
-    categoryLabel: 'Ternakan',
-    question: 'Dari mana ternakan korban PIJ diperoleh?',
+    category: 'pelaksanaan',
+    categoryLabel: 'Pelaksanaan Korban',
+    question: 'Di manakah ibadah korban akan dilaksanakan?',
     answer:
-      'Semua ternakan dibiak dan digemukkan sendiri di kompleks ladang ruminan PIJ Manufacturing seluas 50 ekar di Mukim Senai-Kulai, Johor. Ternakan diberi diet seimbang berasaskan rumput Napier segar tanaman sendiri dan makanan konsentrat bernutrisi tinggi.',
+      'Pelaksanaan penyembelihan korban dirancang di Rumah Sembelihan Berpusat JPV Kempas, Johor, tertakluk kepada pengesahan dan penyelarasan pihak berkuasa berkaitan.\n\nPenyembelihan akan dilaksanakan mengikut ketetapan hukum syarak serta prosedur kebersihan dan pengendalian veterinar yang berkuat kuasa.\n\nSebarang perubahan lokasi akan dimaklumkan kepada peserta dari semasa ke semasa.',
   },
   {
     id: 'faq-9',
-    category: 'ternakan',
-    categoryLabel: 'Ternakan',
-    question: 'Bagaimana PIJ memastikan ternakan sihat dan berkualiti?',
+    category: 'agihan',
+    categoryLabel: 'Agihan Daging',
+    question: 'Bolehkah saya memilih kaedah agihan daging korban?',
     answer:
-      'Setiap ternakan dipantau secara berkala oleh pegawai veterinar DVS Negeri Johor, memiliki rekod tag telinga RFID, disuntik vaksinasi FMD (Penyakit Kuku & Mulut), dipastikan cukup umur syarak (musinnah / gigi bersalin), dan bebas daripada sebarang kecacatan fizikal mengikut piawaian ketat hukum Syarak.',
+      'Ya. Bagi pakej Korban Barakah, peserta boleh memilih kaedah agihan yang disediakan:\n\n1. Ambil Semua Daging – Peserta menerima keseluruhan daging daripada bahagian korban yang disertai.\n2. Sedekah Sebahagian – Peserta menerima sebahagian daging dan menyedekahkan selebihnya kepada golongan yang memerlukan.\n3. Sedekah Semua – Keseluruhan daging korban diserahkan untuk diagihkan kepada golongan yang memerlukan.\n\nKaedah pengambilan, penyerahan dan agihan adalah tertakluk kepada aturan serta penyelarasan pihak pengurusan.',
   },
   {
     id: 'faq-10',
-    category: 'ternakan',
-    categoryLabel: 'Ternakan',
-    question: 'Apakah gred dan anggaran berat ternakan yang ditawarkan?',
+    category: 'agihan',
+    categoryLabel: 'Agihan Daging',
+    question: 'Bagaimanakah daging korban diuruskan selepas penyembelihan?',
     answer:
-      'Kami menawarkan 3 gred lembu: (1) Gred Super A (Limousin / Charolais Cross) anggaran berat 480kg - 520kg (RM1,800/bahagian), (2) Gred A (Brahman Cross) anggaran berat 380kg - 410kg (RM1,400/bahagian), dan (3) Gred B (Tempatan KK) anggaran berat 220kg - 260kg (RM850 - RM1,000/bahagian).',
+      'Selepas penyembelihan, daging akan melalui proses melapah, pemotongan, penimbangan dan pembungkusan dengan mengutamakan aspek kebersihan serta keselamatan makanan.\n\nDaging yang telah diproses akan dikendalikan dan disimpan mengikut kaedah yang bersesuaian bagi mengekalkan kesegaran serta kualitinya sebelum diserahkan kepada peserta atau penerima agihan.',
   },
   {
     id: 'faq-11',
-    category: 'pelaksanaan',
-    categoryLabel: 'Pelaksanaan Korban',
-    question: 'Bilakah tarikh pelaksanaan ibadah sembelihan korban dilakukan?',
+    category: 'sijil',
+    categoryLabel: 'E-Sijil & Lain-Lain',
+    question: 'Adakah peserta akan menerima e-Sijil Korban?',
     answer:
-      'Penyembelihan dilakukan bermula selepas solat Sunat Hari Raya Aidiladha (10 Zulhijjah 1448H) sehingga hari-hari Tasyrik (11, 12, dan sebelum matahari terbenam pada 13 Zulhijjah 1448H), iaitu sekitar 17 hingga 20 Mei 2027.',
+      'Peserta akan menerima e-Sijil Korban sebagai rekod penyertaan. Sijil tersebut akan memaparkan maklumat peserta, bilangan bahagian atau ekor lembu serta tahun pelaksanaan korban.\n\nKaedah penerimaan dan muat turun e-Sijil akan dimaklumkan melalui portal atau saluran komunikasi rasmi.',
   },
   {
     id: 'faq-12',
-    category: 'pelaksanaan',
-    categoryLabel: 'Pelaksanaan Korban',
-    question: 'Di manakah korban akan dilaksanakan?',
+    category: 'sijil',
+    categoryLabel: 'E-Sijil & Lain-Lain',
+    question: 'Apakah polisi pembatalan dan pemulangan wang?',
     answer:
-      'Penyembelihan dijalankan di Rumah Sembelihan Berpusat PIJ Manufacturing di Kompleks Ladang Senai-Kulai yang dilesenkan oleh Jabatan Perkhidmatan Veterinar (DVS) dan menepati piawaian kebersihan serta kawalan mutu veterinar.',
+      'Peserta yang ingin membatalkan tempahan hendaklah mengemukakan permohonan kepada pihak pengurusan sebelum tarikh akhir tempahan yang ditetapkan, iaitu 1 Mei 2027.\n\nPermohonan akan dipertimbangkan mengikut terma dan syarat program yang diluluskan, termasuk sebarang pilihan pemindahan penyertaan ke tahun berikutnya, jika berkenaan.\n\nSebarang keputusan berkaitan pembatalan dan pemulangan wang adalah tertakluk kepada polisi rasmi PIJ Ventures.',
   },
   {
     id: 'faq-13',
-    category: 'pelaksanaan',
-    categoryLabel: 'Pelaksanaan Korban',
-    question: 'Bagaimana PIJ memastikan proses korban mematuhi syarak?',
-    answer:
-      "Sembelihan dikendalikan oleh jurusembelih bertauliah MAINJ/JAKIM dengan lafaz Bismillah, takbir dan niat bagi setiap nama peserta berlandaskan akad wakalah syariah yang sah, memastikan putus sempurna urat halqum (salur pernafasan) dan mari' (salur makanan).",
-  },
-  {
-    id: 'faq-14',
-    category: 'agihan',
-    categoryLabel: 'Agihan Daging',
-    question: 'Kepada siapa daging korban diagihkan?',
-    answer:
-      'Daging korban diagihkan kepada golongan asnaf fakir miskin berdaftar di bawah Majlis Agama Islam Negeri Johor (MAIJ), rumah anak yatim, pusat jagaan warga emas, maahad tahfiz, serta komuniti kariah setempat yang memerlukan di sekitar negeri Johor.',
-  },
-  {
-    id: 'faq-15',
-    category: 'agihan',
-    categoryLabel: 'Agihan Daging',
-    question: 'Adakah saya boleh memilih agihan daging khusus?',
-    answer:
-      'Ya, bagi pakej Korban Barakah, anda mempunyai hak memilih sama ada: (1) Mengambil 1/3 bahagian daging sendiri (ambil segar di ladang atau dihantar menggunakan kenderaan sejuk beku DVS), (2) Mengagihkan kepada sanak saudara/jiran, atau (3) Menyerahkan 100% daging kepada asnaf MAIJ.',
-  },
-  {
-    id: 'faq-16',
-    category: 'agihan',
-    categoryLabel: 'Agihan Daging',
-    question: 'Bagaimana pengurusan daging selepas penyembelihan?',
-    answer:
-      'Daging dilapah di bilik kawalan suhu higienik, ditimbang dan dipotong rapi mengikut bahagian, dibungkus secara kemas menggunakan pek vakum khas gred makanan, dan dikekalkan dalam rantaian sejuk beku (chilled/frozen) bagi menjamin kesegaran dan kualiti daging maksimum.',
-  },
-  {
-    id: 'faq-17',
     category: 'sijil',
     categoryLabel: 'E-Sijil & Lain-Lain',
-    question: 'Adakah saya akan menerima e-sijil korban?',
+    question: 'Bagaimanakah saya boleh mendapatkan bantuan atau mengemukakan pertanyaan lanjut?',
     answer:
-      'Ya, e-Sijil Korban rasmi yang diperakui lengkap dengan kod QR pengesahan digital, nama peserta, nombor tag lembu RFID, dan tarikh sembelihan akan dijana secara automatik dan boleh dimuat turun dalam format PDF di portal serta dihantar melalui WhatsApp dan e-mel.',
-  },
-  {
-    id: 'faq-18',
-    category: 'sijil',
-    categoryLabel: 'E-Sijil & Lain-Lain',
-    question: 'Adakah PIJ menyediakan laporan pelaksanaan dan agihan?',
-    answer:
-      'Ya. Peserta boleh menjejaki status lembu secara masa nyata di tab "Tempahan Saya". Selepas sembelihan dan agihan selesai, gambar pelaksanaan dan laporan ringkas agihan akan dipaparkan sebagai bukti amanah.',
-  },
-  {
-    id: 'faq-19',
-    category: 'sijil',
-    categoryLabel: 'E-Sijil & Lain-Lain',
-    question: 'Bolehkah saya mewakilkan korban untuk ibu bapa atau orang lain?',
-    answer:
-      'Boleh. Semasa mengisi maklumat peserta tempahan, anda boleh menamakan ibu bapa, pasangan, anak-anak, atau ahli keluarga yang diniatkan (sama ada korban sunat, wajib, atau nazar) berserta lafaz wakalah yang betul.',
-  },
-  {
-    id: 'faq-20',
-    category: 'sijil',
-    categoryLabel: 'E-Sijil & Lain-Lain',
-    question: 'Bagaimana polisi pembatalan dan pemulangan wang (H-14)?',
-    answer:
-      'Peserta boleh membatalkan tempahan dan menerima pemulangan wang 100% sehingga 14 hari sebelum Hari Raya Aidiladha (Tarikh Akhir: 3 Mei 2027). Selepas tarikh tersebut, ternakan telah didaftarkan secara muktamad dalam lejar veterinar DVS bagi persediaan hari korban.',
-  },
-  {
-    id: 'faq-21',
-    category: 'sijil',
-    categoryLabel: 'E-Sijil & Lain-Lain',
-    question: 'Bagaimana jika saya perlukan bantuan atau mempunyai pertanyaan lain?',
-    answer:
-      'Pegawai perkhidmatan pelanggan PIJ sedia membantu anda setiap hari melalui talian WhatsApp rasmi +60 19-778 1448 atau emel ke korban@pijmfg.com. Anda juga dialu-alukan hadir membuat lawatan ladang di Mukim Senai-Kulai.',
+      'Pasukan khidmat pelanggan PIJ Ventures sedia membantu bagi pertanyaan berkaitan pakej, tempahan, pembayaran dan pelaksanaan ibadah korban.\n\nAnda boleh menghubungi kami melalui saluran berikut:\n• WhatsApp: +60 19-636 2640 (Cik Nurul)\n• No Pejabat: 07-217 3333\n\nPeserta juga boleh menghubungi pihak kami untuk mendapatkan maklumat lanjut atau membuat temu janji bagi lawatan ke pejabat dan fasiliti penternakan.',
   },
 ];
 
@@ -239,7 +175,7 @@ export const WORKFLOW_STEPS = [
     step: '06',
     icon: 'local_fire_department',
     title: 'Hari Tasyrik Korban',
-    desc: 'Penyembelihan mengikut tertib syarak di kompleks ladang PIJM bermula 10 Zulhijjah.',
+    desc: 'Penyembelihan mengikut tertib syarak di kompleks ladang PIJV bermula 10 Zulhijjah.',
     tag: 'Status Sembelih →',
   },
   {

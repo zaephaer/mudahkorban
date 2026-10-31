@@ -11,84 +11,77 @@ import { WorkflowStepsSection } from '@/components/workflow-steps-section';
 import { ContactCards } from '@/components/contact-cards';
 
 // Hero, pakej and gallery photos are the same placeholder stock photos the
-// AI Studio prototype uses — swap for real PIJM photography before launch.
+// AI Studio prototype uses — swap for real PIJV photography before launch.
 const FARM_IMAGE =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuAhhsHHyehmp5c-hxDtbEmJODXQW7F2Ks9ir8piJVkJH2kV2njmh89ray_9sfAfz-b81ia3WkZmZ7NM7Zfif995NtMH41p7Uw_WPsojixhNYKfoHZgQ2kwL9uT7HKYXAosVwGZdBiO0a_0qmQISXKu5fJwumfzN1DLKyAEmDihKuFWucP5dpD10h7l8jcgLrENX51cJv-AAUu3Cc_3GbXNSfKc5IYmHHua93nY7obwIsvQOTgpR2RLw';
 
+// Grades, per-ekor and per-bahagian prices follow the PIJV flyer (Korban 2027 / 1448H).
+// Premium has no photo yet — it reuses the Super A image until one is supplied.
 const PAKEJ_GRED = [
   {
-    slug: 'super-a',
-    label: 'Gred Super A (Sado)',
-    nama: 'Limousin / Charolais Cross',
-    berat: '480 - 520 kg',
-    penerangan:
-      'Kategori premium bersaiz besar dengan nisbah daging padat optimum. Pilihan istimewa untuk kariah masjid dan syarikat.',
-    ciri: ['Purata Daging Bersih: ±185 kg Net', '1/7 Bahagian: ±26.4 kg Daging & Tulang', 'Skim Ansuran: Dari RM180 / bln (10x)'],
-    harga: 'RM 1,800',
+    slug: 'b',
+    label: 'Gred B',
+    hargaEkor: 'RM 5,655',
+    harga: 'RM 891',
     popular: false,
     gambar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAbmi-LhnnbYfFTlBXc5TdrNWZStzlRfbTqA6zrRLTvNZS3aXB65H1x5n7FtwE2dNzJWksNlPTozvdEG_zeWJdjwlz5k7eqoMSku_RgbN224OC6B4zBy1vU_SE14ASnaxpk_LMk20HGu5FWeu_fnMZdn__N2tSWDOo-048_6O_sdlpBnQrjt-BCpQQTdeAiybKvL1dEkJm5ip0RyP9exrE_M2smge2sDCnDVz2ZN77iq8GAU_IiABBK',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBWnp70B4AS-y849hA5zVC0g0M09ngJndaQJBvHRDoLDU5eLDjYOQfDtCeG_1rDYRdWni6qku9RtVE8aQb0IcSLR6GPVVBmie2JOjargGldgThgVGBTWNgzBxVAvAy7Cw2tklcsjV2GPb26DPJJ9SBsd0y6oUw2je--BY0Gk7NRWIs-0lTN7BvBmguP-lSTDUWRARrnxQr9SLekFjY4NBJ9oIM1BBv0WqPjtIFOxDgbMqfntpJjcR',
   },
   {
     slug: 'a',
-    label: 'Gred A (Sederhana Besar)',
-    nama: 'Brahman Cross / Sahiwal',
-    berat: '380 - 410 kg',
-    penerangan:
-      'Standard paling seimbang dan digemari peserta korban keluarga. Daging pejal bermutu tinggi dengan lemak terkawal.',
-    ciri: ['Purata Daging Bersih: ±135 kg Net', '1/7 Bahagian: ±19.2 kg Daging & Tulang', 'Skim Ansuran: Dari RM140 / bln (10x)'],
-    harga: 'RM 1,400',
+    label: 'Gred A',
+    hargaEkor: 'RM 6,232',
+    harga: 'RM 973',
     popular: true,
     gambar:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuBpCdK4F0Sf_McYZyJFe0mI3dQQ4lNxKvi2MHK7UIElSBDZOKP67FT8Ef05Gvcy2KPFxYDI7olroNKkdHe3stWULtaS-tvzQojhbLN8CqxtFJO3cissntYx8BuxzJbmb2g_ysN8RuE4afFgul6qrU32Oj7FT3xV6rRGReyMl79u4rQ9YYTWT5jz1vL1dhhSotmqopOdELlt_3x_Y1D4klEDTjD8Z-S79ZkL2gT3GdnJSIR310NcZsEb',
   },
   {
-    slug: 'b',
-    label: 'Gred B (Tempatan KK)',
-    nama: 'Lembu Tempatan Kedah-Kelantan',
-    berat: '290 - 320 kg',
-    penerangan:
-      'Kompak, padat dan lasak. Pakej ekonomi khas yang sesuai untuk penyertaan sedekah penuh kepada asnaf dan anak yatim.',
-    ciri: ['Purata Daging Bersih: ±95 kg Net', '1/7 Bahagian: ±13.5 kg Daging & Tulang', 'Skim Ansuran: Dari RM85 / bln (10x)'],
-    harga: 'RM 850',
+    slug: 'super-a',
+    label: 'Super A',
+    hargaEkor: 'RM 7,818',
+    harga: 'RM 1,200',
     popular: false,
     gambar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBWnp70B4AS-y849hA5zVC0g0M09ngJndaQJBvHRDoLDU5eLDjYOQfDtCeG_1rDYRdWni6qku9RtVE8aQb0IcSLR6GPVVBmie2JOjargGldgThgVGBTWNgzBxVAvAy7Cw2tklcsjV2GPb26DPJJ9SBsd0y6oUw2je--BY0Gk7NRWIs-0lTN7BvBmguP-lSTDUWRARrnxQr9SLekFjY4NBJ9oIM1BBv0WqPjtIFOxDgbMqfntpJjcR',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAbmi-LhnnbYfFTlBXc5TdrNWZStzlRfbTqA6zrRLTvNZS3aXB65H1x5n7FtwE2dNzJWksNlPTozvdEG_zeWJdjwlz5k7eqoMSku_RgbN224OC6B4zBy1vU_SE14ASnaxpk_LMk20HGu5FWeu_fnMZdn__N2tSWDOo-048_6O_sdlpBnQrjt-BCpQQTdeAiybKvL1dEkJm5ip0RyP9exrE_M2smge2sDCnDVz2ZN77iq8GAU_IiABBK',
+  },
+  {
+    slug: 'premium',
+    label: 'Premium',
+    hargaEkor: 'RM 8,848',
+    harga: 'RM 1,349',
+    popular: false,
+    gambar:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAbmi-LhnnbYfFTlBXc5TdrNWZStzlRfbTqA6zrRLTvNZS3aXB65H1x5n7FtwE2dNzJWksNlPTozvdEG_zeWJdjwlz5k7eqoMSku_RgbN224OC6B4zBy1vU_SE14ASnaxpk_LMk20HGu5FWeu_fnMZdn__N2tSWDOo-048_6O_sdlpBnQrjt-BCpQQTdeAiybKvL1dEkJm5ip0RyP9exrE_M2smge2sDCnDVz2ZN77iq8GAU_IiABBK',
   },
 ];
 
 const GALERI = [
   {
     src: FARM_IMAGE,
-    tag: 'Senai-Kulai',
+    tag: 'Kluang',
     tagIcon: 'pin_drop',
     tagClass: 'bg-black/70',
-    title: 'Kompleks Ladang PIJM',
-    desc: 'Kandang moden 50 ekar dilengkapi sistem palung makanan automatik & peredaran udara bersih.',
+    title: 'Kompleks Ladang PIJV',
+    desc: 'Ladang dan fidlot lembu yang terletak di tapak PPM Padang Hijau Kluang',
   },
   {
     src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAlJG9hqXgyp051qqR1txM0FQVAxvMOCXn5TuqDMKPwmqoWVi9dww0niUOlg1czsQXPGt7kV7V9e5TwWEF3QuYhF7qQO1GfntPX6nWlq3gaH6AGdXdYlyjhtYhFXY69WyugAol9oBTKGBihaXF-y8xSTnGQp7MX7Mv6vplxYui27TlYTAreL6HWf8z3Hq9I26sGaZS-M4xVQu_1r9uqekzKxgM2UyD3Hzb5s4HuKcL5H0TAhlabFfyk',
     tag: 'Gred Super A',
     tagIcon: 'star',
     tagClass: 'bg-primary/90',
-    title: 'Ternakan Sado & Sihat',
-    desc: 'Baka Limousin & Charolais dengan berat 480kg-520kg dijaga mengikut piawaian Syariah.',
   },
   {
     src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCAMAuxIiOAJBIR_ZTJbGqz8KIjGSZvJaccb0cEejPBfTdDLVwTz6v9SQ-JihWLNpwPrCtlL83FIZ8xqW3GXmZmmXEcMgvhXdoLA2bZunbswPmfbiUi4tkGajhTkq6X3S-mbQ2xKCtXKCqMEpfrPZZFOxsqdCBUEUjbiAIqmo8SIvAPWPAZf7gZMyG6xJB4wXOXiNSNjkQ5OKYLGmIgB6Yy7_JeIOmVY-DOC5tqJ3jGpQjDOm2bFD09',
     tag: 'Veterinar DVS',
     tagIcon: 'verified',
     tagClass: 'bg-secondary-container text-on-secondary-container',
-    title: 'Tagging RFID Telinga',
-    desc: 'Saringan kesihatan teliti dan suntikan vaksinasi FMD berdaftar di bawah DVS Negeri Johor.',
   },
   {
     src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDEIhiPjXtbT51WOXNXbk1L5WOzEbGOP-PARSuiwhnWmg-tQeSWoaPtm1xvOmn_MaT9O1ha4F35edmxb0VJ_lEwg6INhndn3Du6SSsOW5WC2Si5TSb-LLfwYWab4vwGN_r_MosENpd1T1ioPuTBJ7YBUA8KBwpcZspTxYA6x76Wlc25lZUWphJgEgyUqWe56f_MQxN-gP7jnBeFV0VWxgZimJzs7GPYMcaqJm8OTnaTYSmeHKM3iNSU',
     tag: 'Agihan MAIJ',
     tagIcon: 'volunteer_activism',
     tagClass: 'bg-primary',
-    title: 'Agihan Asnaf Telus',
-    desc: 'Daging korban diagihkan terus kepada keluarga asnaf dan fakir miskin berdaftar MAIJ.',
   },
 ];
 
@@ -100,7 +93,7 @@ const NILAI_TAMBAH = [
   },
   {
     icon: 'pin',
-    title: 'Tag RFID Lembu Unik',
+    title: 'No Tag Lembu Tersendiri',
     desc: 'Peserta mengetahui nombor tag sebenar telinga lembu yang bakal disembelih. Tiada percampuran kuota atau ketidakpastian bahagian.',
   },
   {
@@ -126,7 +119,7 @@ export default function HomePage() {
           <div className="absolute inset-0 z-0">
             <Image
               src={FARM_IMAGE}
-              alt="Ladang Ternakan PIJM Senai"
+              alt="Ladang Ternakan PIJV Senai"
               fill
               sizes="100vw"
               className="object-cover object-center opacity-30 mix-blend-luminosity"
@@ -142,7 +135,7 @@ export default function HomePage() {
             </div>
 
             <h1 className="text-balance font-display text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
-              Ibadah Korban Mudah &amp; Telus bersama PIJM
+              Ibadah Korban Mudah &amp; Telus bersama PIJV
             </h1>
 
             <p className="max-w-2xl text-sm leading-relaxed text-primary-fixed/90 md:text-base">
@@ -188,11 +181,9 @@ export default function HomePage() {
       {/* Credibility badges strip */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-xs md:p-6">
-          <div className="grid grid-cols-2 gap-4 divide-y divide-outline-variant/20 md:grid-cols-4 md:divide-x md:divide-y-0">
+          <div className="grid grid-cols-2 gap-4 divide-y divide-outline-variant/20 md:grid-cols-2 md:divide-x md:divide-y-0">
             {[
               { icon: 'shield', title: 'Pematuhan Syariah', desc: 'Lafaz Wakalah JAKIM & MAIJ' },
-              { icon: 'tag', title: 'Tag RFID Individu', desc: 'Pemeriksaan Kesihatan DVS' },
-              { icon: 'ac_unit', title: 'Rantaian Sejuk DVS', desc: 'Pek Higienik -18°C Suhu Terkawal' },
               {
                 icon: 'event_repeat',
                 title: 'Pelan Ansuran Fleksibel',
@@ -238,7 +229,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PAKEJ_GRED.map((gred) => (
             <div
               key={gred.slug}
@@ -264,38 +255,21 @@ export default function HomePage() {
                   <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-on-primary shadow-xs">
                     {gred.label}
                   </span>
-                  <span className="absolute bottom-3 right-3 rounded-md bg-black/60 px-2 py-0.5 font-mono text-[11px] text-white backdrop-blur-md">
-                    {gred.berat}
-                  </span>
-                </div>
-
-                <div className="space-y-3 p-5">
-                  <h3 className="font-display text-lg font-bold text-on-surface">{gred.nama}</h3>
-                  <p className="text-xs text-on-surface-variant">{gred.penerangan}</p>
-
-                  <div className="space-y-1.5 pt-2 text-xs font-medium text-on-surface">
-                    {gred.ciri.map((item) => (
-                      <div key={item} className="flex items-center gap-2">
-                        <span
-                          className={`material-symbols-outlined text-base ${gred.popular ? 'text-secondary' : 'text-primary'}`}
-                        >
-                          check_circle
-                        </span>
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
                 </div>
               </div>
 
-              <div className="p-5 pt-0">
+              <div className="p-5">
+                <div className="mb-2 flex items-baseline justify-between px-1">
+                  <span className="text-xs font-semibold text-on-surface-variant">Harga 1 Ekor:</span>
+                  <span className="font-display text-base font-bold whitespace-nowrap text-on-surface">{gred.hargaEkor}</span>
+                </div>
                 <div
-                  className={`mb-4 flex items-baseline justify-between rounded-xl p-3 ${
+                  className={`mb-4 flex flex-col items-start gap-0.5 rounded-xl p-3 ${
                     gred.popular ? 'border border-secondary/20 bg-secondary-fixed/40' : 'bg-surface-container-low'
                   }`}
                 >
                   <span className="text-xs font-semibold text-on-surface-variant">Harga 1 Bahagian:</span>
-                  <span className={`font-display text-xl font-extrabold ${gred.popular ? 'text-secondary' : 'text-primary'}`}>
+                  <span className={`font-display text-xl font-extrabold whitespace-nowrap ${gred.popular ? 'text-secondary' : 'text-primary'}`}>
                     {gred.harga}
                   </span>
                 </div>
@@ -336,23 +310,23 @@ export default function HomePage() {
             </div>
           </div>
           <a
-            href="https://wa.me/60197781448?text=Saya%20berminat%20dengan%20Pakej%201%20Ekor%20Penuh%20Korporat"
+            href="https://wa.me/60196362640?text=Saya%20berminat%20dengan%20Pakej%201%20Ekor%20Penuh%20Korporat"
             target="_blank"
             rel="noreferrer"
             className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"
           >
             <span className="material-symbols-outlined text-base">chat</span>
-            Hubungi Bahagian Korporat PIJM
+            Hubungi Bahagian Korporat PIJV
           </a>
         </div>
       </section>
 
       <WorkflowStepsSection />
 
-      {/* Bento nilai tambah PIJM */}
+      {/* Bento nilai tambah PIJV */}
       <section className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <div className="mb-1 text-xs font-bold uppercase tracking-wider text-secondary">Kelebihan Eksklusif PIJM</div>
+          <div className="mb-1 text-xs font-bold uppercase tracking-wider text-secondary">Kelebihan Eksklusif PIJV</div>
           <h2 className="font-display text-2xl font-extrabold text-on-surface md:text-3xl">
             Ketelusan Ibadah Tanpa Keraguan
           </h2>
@@ -384,22 +358,18 @@ export default function HomePage() {
           <h2 className="font-display text-2xl font-extrabold text-on-surface md:text-3xl">
             Galeri Operasi &amp; FAQ Korban 1448H
           </h2>
-          <p className="text-xs text-on-surface-variant md:text-sm">
-            Saksikan fasiliti penternakan moden kami di Kulai-Senai, piawaian kesihatan DVS, serta
-            jawapan kepada soalan lazim ibadah korban.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {GALERI.map((item) => (
             <div
-              key={item.title}
+              key={item.tag}
               className="group overflow-hidden rounded-2xl border border-outline-variant/30 bg-surface-container-low shadow-xs transition-all hover:border-primary/40"
             >
               <div className="relative h-44 overflow-hidden">
                 <Image
                   src={item.src}
-                  alt={item.title}
+                  alt={item.title ?? item.tag}
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -411,10 +381,12 @@ export default function HomePage() {
                   {item.tag}
                 </span>
               </div>
-              <div className="space-y-1 p-3.5">
-                <h4 className="text-xs font-bold text-on-surface">{item.title}</h4>
-                <p className="text-[11px] leading-relaxed text-on-surface-variant">{item.desc}</p>
-              </div>
+              {item.title && (
+                <div className="space-y-1 p-3.5">
+                  <h4 className="text-xs font-bold text-on-surface">{item.title}</h4>
+                  <p className="text-[11px] leading-relaxed text-on-surface-variant">{item.desc}</p>
+                </div>
+              )}
             </div>
           ))}
         </div>

@@ -9,7 +9,7 @@ export function HomeConsultationForm() {
 
   const [formFullName, setFormFullName] = useState('');
   const [formPhone, setFormPhone] = useState('');
-  const [formPackage, setFormPackage] = useState('Gred A (Brahman Cross)');
+  const [formPackage, setFormPackage] = useState('Gred A');
   const [formPlan, setFormPlan] = useState(`Ansuran ${maxAvailableMonths} Bulan (Maksimum Fleksibel)`);
   const [formNotes, setFormNotes] = useState('');
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -45,7 +45,7 @@ export function HomeConsultationForm() {
           </div>
           <h4 className="text-base font-bold text-on-surface">Permohonan Berjaya Diterima!</h4>
           <p className="mx-auto max-w-md text-xs text-on-surface-variant">
-            Terima kasih <strong>{formFullName}</strong>. Pegawai perkhidmatan pelanggan PIJM akan
+            Terima kasih <strong>{formFullName}</strong>. Pegawai perkhidmatan pelanggan PIJV akan
             menghubungi anda melalui nombor <strong>{formPhone}</strong> dalam tempoh 24 jam.
           </p>
           <button onClick={() => setFormSubmitted(false)} className="mt-2 text-xs font-bold text-primary hover:underline">
@@ -87,9 +87,10 @@ export function HomeConsultationForm() {
                 onChange={(e) => setFormPackage(e.target.value)}
                 className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
               >
-                <option value="Gred Super A (Limousin Cross)">Gred Super A (Limousin Cross) — RM1,800</option>
-                <option value="Gred A (Brahman Cross)">Gred A (Brahman Cross) — RM1,400</option>
-                <option value="Gred B (Tempatan KK)">Gred B (Tempatan KK) — RM850</option>
+                <option value="Gred B">Gred B — RM891</option>
+                <option value="Gred A">Gred A — RM973</option>
+                <option value="Super A">Super A — RM1,200</option>
+                <option value="Premium">Premium — RM1,349</option>
                 <option value="1 Ekor Penuh Korporat">1 Ekor Penuh Korporat (7 Bahagian)</option>
               </select>
             </div>
