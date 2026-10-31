@@ -98,6 +98,9 @@ export async function createBooking(input: CreateBookingInput): Promise<
 
 // Fills open Ternakan slots for this pakej first, opening new ones on overflow —
 // per the schema's WBS 1.2 assumption (Q3).
+// Capacity is claimed with a compare-and-set on bahagianTerjual: if a concurrent booking
+// changed the slot after we read it, the update matches 0 rows and we re-read instead of
+// over-selling.
 async function allocateBahagian(
   tx: Prisma.TransactionClient,
   pakejId: string,
@@ -105,6 +108,7 @@ async function allocateBahagian(
   bahagianDiperlukan: number,
 ) {
   let baki = bahagianDiperlukan;
+  let retries = 0;
 
   while (baki > 0) {
     let slot = await tx.ternakan.findFirst({
@@ -118,20 +122,32 @@ async function allocateBahagian(
       });
     }
 
-    const ruangTinggal = slot.bahagianMaksimum - slot.bahagianTerjual;
-    const ambil = Math.min(ruangTinggal, baki);
+    const ambil = Math.min(slot.bahagianMaksimum - slot.bahagianTerjual, baki);
+
+    if (ambil <= 0) {
+      // Slot is actually full but still marked open — close it and look again.
+      await tx.ternakan.update({ where: { id: slot.id }, data: { status: "PENUH" } });
+      continue;
+    }
+
+    const claimed = await tx.ternakan.updateMany({
+      where: { id: slot.id, status: "DIBUKA", bahagianTerjual: slot.bahagianTerjual },
+      data: { bahagianTerjual: { increment: ambil } },
+    });
+    if (claimed.count === 0) {
+      if (++retries > 10) {
+        throw new Error("Gagal memperuntukkan bahagian — sila cuba lagi.");
+      }
+      continue;
+    }
 
     await tx.peruntukanBahagian.create({
       data: { bookingId, ternakanId: slot.id, bilanganBahagian: ambil },
     });
 
-    const bahagianTerjualBaharu = slot.bahagianTerjual + ambil;
-    await tx.ternakan.update({
-      where: { id: slot.id },
-      data: {
-        bahagianTerjual: bahagianTerjualBaharu,
-        status: bahagianTerjualBaharu >= slot.bahagianMaksimum ? "PENUH" : "DIBUKA",
-      },
+    await tx.ternakan.updateMany({
+      where: { id: slot.id, bahagianTerjual: { gte: slot.bahagianMaksimum } },
+      data: { status: "PENUH" },
     });
 
     baki -= ambil;
