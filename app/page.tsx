@@ -67,44 +67,35 @@ const GALERI = [
   },
   {
     src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAlJG9hqXgyp051qqR1txM0FQVAxvMOCXn5TuqDMKPwmqoWVi9dww0niUOlg1czsQXPGt7kV7V9e5TwWEF3QuYhF7qQO1GfntPX6nWlq3gaH6AGdXdYlyjhtYhFXY69WyugAol9oBTKGBihaXF-y8xSTnGQp7MX7Mv6vplxYui27TlYTAreL6HWf8z3Hq9I26sGaZS-M4xVQu_1r9uqekzKxgM2UyD3Hzb5s4HuKcL5H0TAhlabFfyk',
-    tag: 'Gred Super A',
-    tagIcon: 'star',
-    tagClass: 'bg-primary/90',
   },
   {
     src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCAMAuxIiOAJBIR_ZTJbGqz8KIjGSZvJaccb0cEejPBfTdDLVwTz6v9SQ-JihWLNpwPrCtlL83FIZ8xqW3GXmZmmXEcMgvhXdoLA2bZunbswPmfbiUi4tkGajhTkq6X3S-mbQ2xKCtXKCqMEpfrPZZFOxsqdCBUEUjbiAIqmo8SIvAPWPAZf7gZMyG6xJB4wXOXiNSNjkQ5OKYLGmIgB6Yy7_JeIOmVY-DOC5tqJ3jGpQjDOm2bFD09',
-    tag: 'Veterinar DVS',
-    tagIcon: 'verified',
-    tagClass: 'bg-secondary-container text-on-secondary-container',
   },
   {
     src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDEIhiPjXtbT51WOXNXbk1L5WOzEbGOP-PARSuiwhnWmg-tQeSWoaPtm1xvOmn_MaT9O1ha4F35edmxb0VJ_lEwg6INhndn3Du6SSsOW5WC2Si5TSb-LLfwYWab4vwGN_r_MosENpd1T1ioPuTBJ7YBUA8KBwpcZspTxYA6x76Wlc25lZUWphJgEgyUqWe56f_MQxN-gP7jnBeFV0VWxgZimJzs7GPYMcaqJm8OTnaTYSmeHKM3iNSU',
-    tag: 'Agihan MAIJ',
-    tagIcon: 'volunteer_activism',
-    tagClass: 'bg-primary',
   },
 ];
 
 const NILAI_TAMBAH = [
   {
     icon: 'health_and_safety',
-    title: 'Piawaian Veterinar DVS',
-    desc: 'Semua ternakan menjalani saringan kesihatan teliti, suntikan vaksinasi FMD, dan dipantau oleh pegawai perubatan veterinar bertauliah.',
+    title: 'Lembu Sihat & Terjaga',
+    desc: 'Ternakan diberi penjagaan rapi, diet seimbang rumput Napier segar dan makanan konsentrat, serta dipantau kesihatannya secara berkala oleh pasukan operasi.',
   },
   {
     icon: 'pin',
     title: 'No Tag Lembu Tersendiri',
-    desc: 'Peserta mengetahui nombor tag sebenar telinga lembu yang bakal disembelih. Tiada percampuran kuota atau ketidakpastian bahagian.',
+    desc: 'Setiap ternakan mempunyai rekod pengenalan melalui tag telinga bagi memudahkan pemantauan dan pengesanan.',
   },
   {
     icon: 'verified',
-    title: 'e-Sijil & Video Bukti',
-    desc: 'Sijil rasmi disahkan lengkap dengan rekod digital, gambar sembelihan serta kod verifikasi unik boleh dicetak terus dari portal.',
+    title: 'e-Sijil Korban',
+    desc: 'Peserta menerima e-Sijil Korban sebagai rekod penyertaan, memaparkan maklumat peserta, bilangan bahagian atau ekor lembu serta tahun pelaksanaan korban.',
   },
   {
     icon: 'diversity_1',
-    title: 'Agihan Asnaf Bersasar',
-    desc: 'Kerjasama dengan Majlis Agama Islam Negeri Johor (MAIJ) memastikan agihan daging korban sampai kepada fakir miskin yang berhak.',
+    title: 'Agihan Kepada Asnaf Disediakan',
+    desc: 'Peserta boleh memilih ambil semua daging, sedekah sebahagian atau sedekah semua kepada golongan yang memerlukan.',
   },
 ];
 
@@ -139,8 +130,9 @@ export default function HomePage() {
             </h1>
 
             <p className="max-w-2xl text-sm leading-relaxed text-primary-fixed/90 md:text-base">
-              Kami berpengalaman lebih 5 tahun menguruskan ibadah korban dan aqiqah di Johor —
-              mudah ditempah, telus direkod, dan patuh Syariah dari ladang sehingga ke tangan anda.
+              Program Korban PIJ Ventures merupakan inisiatif ibadah korban dan aqiqah yang ditawarkan
+              kepada orang ramai, meliputi pengurusan ternakan, penyembelihan mengikut hukum syarak,
+              pemprosesan daging serta pengagihan kepada peserta atau penerima yang ditetapkan.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -160,20 +152,6 @@ export default function HomePage() {
               </a>
             </div>
 
-            <div className="grid max-w-2xl grid-cols-2 gap-3 border-t border-white/15 pt-6 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3 backdrop-blur-md">
-                <div className="text-xl font-black text-secondary-fixed md:text-2xl">1,420 / 1,800</div>
-                <div className="text-[11px] text-primary-fixed/80">Bahagian Telah Diakad</div>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3 backdrop-blur-md">
-                <div className="text-xl font-black text-primary-fixed md:text-2xl">98.4%</div>
-                <div className="text-[11px] text-primary-fixed/80">Ketelusan Agihan Asnaf</div>
-              </div>
-              <div className="col-span-2 rounded-xl border border-white/10 bg-black/20 p-3 backdrop-blur-md sm:col-span-1">
-                <div className="text-xl font-black text-secondary-container md:text-2xl">78.8%</div>
-                <div className="text-[11px] text-primary-fixed/80">Kuota Lembu Ladang</div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -183,7 +161,7 @@ export default function HomePage() {
         <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-xs md:p-6">
           <div className="grid grid-cols-2 gap-4 divide-y divide-outline-variant/20 md:grid-cols-2 md:divide-x md:divide-y-0">
             {[
-              { icon: 'shield', title: 'Pematuhan Syariah', desc: 'Lafaz Wakalah JAKIM & MAIJ' },
+              { icon: 'shield', title: 'Pematuhan Syariah', desc: 'Penyembelihan mengikut hukum syarak' },
               {
                 icon: 'event_repeat',
                 title: 'Pelan Ansuran Fleksibel',
@@ -305,7 +283,7 @@ export default function HomePage() {
               <h4 className="text-sm font-bold text-on-surface">Pakej Korban Korporat &amp; 1 Ekor Lembu Penuh</h4>
               <p className="mt-0.5 text-xs text-on-surface-variant">
                 Ingin menempah 7 bahagian (1 ekor lembu penuh) bagi kariah surau atau CSR syarikat?
-                Dapatkan sebut harga rasmi dan penghantaran trak berpeti sejuk terus ke lokasi anda.
+                Dapatkan sebut harga rasmi.
               </p>
             </div>
           </div>
@@ -361,25 +339,27 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {GALERI.map((item) => (
+          {GALERI.map((item, i) => (
             <div
-              key={item.tag}
+              key={i}
               className="group overflow-hidden rounded-2xl border border-outline-variant/30 bg-surface-container-low shadow-xs transition-all hover:border-primary/40"
             >
               <div className="relative h-44 overflow-hidden">
                 <Image
                   src={item.src}
-                  alt={item.title ?? item.tag}
+                  alt={item.title ?? 'Galeri PIJV'}
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <span
-                  className={`absolute left-2.5 top-2.5 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md ${item.tagClass}`}
-                >
-                  <span className="material-symbols-outlined text-xs">{item.tagIcon}</span>
-                  {item.tag}
-                </span>
+                {item.tag && (
+                  <span
+                    className={`absolute left-2.5 top-2.5 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md ${item.tagClass}`}
+                  >
+                    <span className="material-symbols-outlined text-xs">{item.tagIcon}</span>
+                    {item.tag}
+                  </span>
+                )}
               </div>
               {item.title && (
                 <div className="space-y-1 p-3.5">

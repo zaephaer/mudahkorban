@@ -34,11 +34,7 @@ export default function TentangKamiPage() {
         Mudah Korban, oleh PIJ Ventures
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-on-surface-variant md:text-base">
-        Mudah Korban ialah platform tempahan Korban &amp; Qurban rasmi PIJ
-        Ventures, dibina untuk memudahkan orang ramai dan kakitangan PIJV
-        menunaikan ibadah korban dengan yakin dan tanpa kerumitan. Kandungan
-        penuh mengenai latar belakang syarikat dan sejarah program akan
-        dikemas kini sebaik sahaja diterima daripada Pasukan Pemasaran PIJ.
+        Mudah Korban ialah platform tempahan Korban &amp; Qurban PIJ Ventures, sebuah syarikat di bawah kumpulan PIJ Holdings Sdn. Bhd. (PIJH), iaitu cabang pelaburan dan syarikat induk perniagaan Perbadanan Islam Johor (PIJ).
       </p>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-5">
@@ -80,15 +76,13 @@ export default function TentangKamiPage() {
           <div>
             <dt className="font-display text-sm font-bold text-on-surface">Korban Barakah</dt>
             <dd className="mt-1 text-sm leading-relaxed text-on-surface-variant">
-              Terbuka kepada orang ramai — pilih gred, bahagian, dan agihan
-              mengikut keperluan anda.
+              Terbuka kepada orang awam dan syarikat korporat, dengan pelbagai pilihan gred lembu serta kaedah agihan daging mengikut pakej yang disertai.
             </dd>
           </div>
           <div>
             <dt className="font-display text-sm font-bold text-on-surface">Korban Prihatin</dt>
             <dd className="mt-1 text-sm leading-relaxed text-on-surface-variant">
-              Khusus untuk kakitangan PIJ Ventures melalui potongan gaji
-              bulanan.
+              Inisiatif kebajikan untuk berkongsi rezeki melalui sumbangan serendah RM60 sebulan sehingga 10 bulan. Keseluruhan daging korban disalurkan kepada golongan asnaf, fakir miskin dan mereka yang memerlukan.
             </dd>
           </div>
         </dl>

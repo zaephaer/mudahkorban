@@ -45,7 +45,7 @@ export function HomeFaq() {
             type="text"
             value={faqSearchQuery}
             onChange={(e) => setFaqSearchQuery(e.target.value)}
-            placeholder="Cari soalan atau kata kunci (cth: ansuran, agihan daging, DVS, invois, akad wakalah, pembatalan H-14)..."
+            placeholder="Cari soalan atau kata kunci (cth: ansuran, agihan daging, invois, akad wakalah, pembatalan)..."
             className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest py-3 pl-10 pr-10 text-xs text-on-surface shadow-xs focus:outline-none focus:ring-2 focus:ring-primary"
           />
           {faqSearchQuery && (
@@ -164,15 +164,14 @@ export function HomeFaq() {
           <div className="space-y-4 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-xs">
             <div className="flex items-center gap-2 border-b border-outline-variant/20 pb-2">
               <span className="material-symbols-outlined material-symbols-fill text-xl text-primary">verified_user</span>
-              <h4 className="font-display text-sm font-bold text-on-surface">Kenapa Memilih PIJ?</h4>
+              <h4 className="font-display text-sm font-bold text-on-surface">Kenapa Pilih PIJV?</h4>
             </div>
             <ul className="space-y-3 text-xs text-on-surface-variant">
               {[
-                ['Patuh Syariah', 'Setiap langkah pelaksanaan mematuhi hukum syarak Islam dan dipantau panel syariah.'],
-                ['Amanah & Telus', 'Proses jelas, akad wakalah rasmi, dan laporan bergambar disediakan untuk setiap peserta.'],
-                ['Ternakan Berkualiti', 'Penjagaan rapi, rumput Napier segar, dan pemeriksaan veterinar DVS berkala.'],
-                ['Pengalaman > 5 Tahun', 'Berpengalaman bertahun-tahun dalam pengurusan ibadah korban dan aqiqah di Johor.'],
-                ['Agihan Berkesan Asnaf', 'Daging diagihkan kepada golongan asnaf berdaftar MAIJ yang benar-benar memerlukan.'],
+                ['Korban Patuh Syariah', 'Penyembelihan dilaksanakan mengikut hukum syarak.'],
+                ['Lembu Sihat & Terjaga', 'Penjagaan rapi, rumput Napier segar dan makanan konsentrat seimbang.'],
+                ['Bayaran Ansuran Tersedia', 'Pilih bayaran penuh atau Skim Ansuran Fleksibel.'],
+                ['Agihan Kepada Asnaf Disediakan', 'Pilih ambil semua daging, sedekah sebahagian atau sedekah semua.'],
               ].map(([title, desc]) => (
                 <li key={title} className="flex items-start gap-2.5">
                   <span className="material-symbols-outlined mt-0.5 shrink-0 text-base text-primary">check_circle</span>

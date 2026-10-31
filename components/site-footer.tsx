@@ -22,9 +22,7 @@ export function SiteFooter() {
           <div className="space-y-4">
             <MudahKorbanLogo variant="dark" size="sm" />
             <p className="text-xs leading-relaxed text-primary-fixed/80">
-              Platform tempahan Korban &amp; Qurban rasmi PIJ Ventures. Kandungan penuh
-              (teks BM rasmi) sedang menunggu serahan daripada Pasukan Pemasaran PIJ &mdash;
-              lihat WBS&nbsp;2.7.
+              Program Korban PIJ Ventures &mdash; inisiatif ibadah korban dan aqiqah yang ditawarkan kepada orang ramai.
             </p>
           </div>
 
@@ -87,11 +85,8 @@ export function SiteFooter() {
           {/* Col 4: Payment trust badges */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wide text-secondary-container">
-              Gerbang Transaksi Rasmi
+              Kaedah Pembayaran
             </h3>
-            <p className="text-xs text-primary-fixed/70">
-              Transaksi dilindungi sambungan selamat SSL 256-bit dan gerbang berlesen Bank Negara Malaysia.
-            </p>
             <div className="grid grid-cols-3 gap-2 pt-1">
               {['FPX', 'BayarCash', 'DuitNow'].map((gateway) => (
                 <div
