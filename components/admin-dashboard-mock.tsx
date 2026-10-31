@@ -1,30 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 
 const TABS = [
   { id: 'kpi', label: 'Papan Pemuka KPI', icon: 'dashboard', badge: 'Ringkasan' },
-  { id: 'tempahan', label: 'Lejar Tempahan', icon: 'receipt_long', count: 3 },
+  { id: 'tempahan', label: 'Lejar Tempahan', icon: 'receipt_long' },
   { id: 'ternakan', label: 'Ternakan & DVS RFID', icon: 'pets', count: 5 },
   { id: 'prihatin', label: 'Korban Prihatin Staf', icon: 'badge', count: 2 },
   { id: 'h14', label: 'Polisi H-14 & Pemulangan', icon: 'assignment_return', count: 1 },
   { id: 'audit', label: 'Log Audit Syariah', icon: 'verified_user', badge: 'Integriti' },
 ] as const;
 
-type TabId = (typeof TABS)[number]['id'];
+export type TabId = (typeof TABS)[number]['id'];
 
-export function AdminDashboardMock() {
-  const [activeTab, setActiveTab] = useState<TabId>('kpi');
+export function AdminDashboardMock({
+  initialTab = 'kpi',
+  tempahanSlot,
+}: {
+  initialTab?: TabId;
+  tempahanSlot?: ReactNode;
+}) {
+  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
 
   return (
     <div className="space-y-6 pb-16">
       <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
         <span className="material-symbols-outlined text-lg text-amber-600">construction</span>
         <p>
-          <strong>Mockup sementara.</strong> Ini paparan visual sahaja dengan data contoh (static)
-          — belum bersambung ke pangkalan data sebenar, belum ada kawalan akses peranan admin.
-          Admin Portal sebenar (WBS 12) belum dibina.
+          <strong>Data campuran.</strong> Tab <strong>Lejar Tempahan</strong> menggunakan data
+          sebenar. Papan Pemuka KPI dan tab lain masih paparan visual dengan <strong>data contoh</strong>{' '}
+          (static) — belum bersambung ke pangkalan data. Hanya admin boleh melihat halaman ini.
         </p>
       </div>
 
@@ -40,7 +46,7 @@ export function AdminDashboardMock() {
               </span>
               <span className="flex items-center gap-1 rounded-full bg-surface/10 px-2.5 py-0.5 text-xs text-primary-fixed">
                 <span className="h-2 w-2 rounded-full bg-secondary-container" />
-                Paparan Mockup — Data Contoh
+                KPI & tab lain: Data Contoh
               </span>
             </div>
             <h1 className="font-display text-2xl font-black tracking-tight text-on-primary md:text-3xl">
@@ -101,7 +107,13 @@ export function AdminDashboardMock() {
         </div>
       </div>
 
-      {activeTab === 'kpi' ? <KpiTab /> : <PlaceholderTab label={TABS.find((t) => t.id === activeTab)!.label} />}
+      {activeTab === 'kpi' ? (
+        <KpiTab />
+      ) : activeTab === 'tempahan' && tempahanSlot ? (
+        tempahanSlot
+      ) : (
+        <PlaceholderTab label={TABS.find((t) => t.id === activeTab)!.label} />
+      )}
     </div>
   );
 }
@@ -109,6 +121,9 @@ export function AdminDashboardMock() {
 function KpiTab() {
   return (
     <div className="space-y-6">
+      <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-900">
+        Data contoh
+      </span>
       {/* Key Metric Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
