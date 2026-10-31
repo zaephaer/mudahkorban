@@ -210,7 +210,7 @@ function KpiTab() {
           </h3>
           <div className="space-y-3">
             <div className="rounded-xl border border-outline-variant/20 bg-surface-container-low p-3 text-xs">
-              <div className="font-bold text-on-surface">Pemeriksaan Berkala Ladang Senai 3</div>
+              <div className="font-bold text-on-surface">Pemeriksaan Berkala Ladang Kluang 3</div>
               <p className="mt-0.5 text-on-surface-variant">
                 Saringan berat berkala mendapati purata kenaikan 1.2kg/hari bagi baka Brahman Cross.
               </p>

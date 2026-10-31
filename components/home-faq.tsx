@@ -218,11 +218,11 @@ export function HomeFaq() {
                 WhatsApp: +60 19-636 2640
               </a>
               <a
-                href="mailto:korban@pijmfg.com"
+                href="tel:+6072173333"
                 className="flex items-center justify-center gap-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest px-3 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container"
               >
-                <span className="material-symbols-outlined text-sm">mail</span>
-                korban@pijmfg.com
+                <span className="material-symbols-outlined text-sm">call</span>
+                Pejabat: 07-217 3333
               </a>
             </div>
           </div>

@@ -117,7 +117,7 @@ export function HomeConsultationForm() {
               rows={2}
               value={formNotes}
               onChange={(e) => setFormNotes(e.target.value)}
-              placeholder="Contoh: Ingin ambil 1/3 daging di ladang Senai atau perlukan bantuan lafaz wakalah..."
+              placeholder="Contoh: Ingin ambil 1/3 daging di ladang Kluang atau perlukan bantuan lafaz wakalah..."
               className="w-full resize-none rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>

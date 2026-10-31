@@ -100,9 +100,18 @@ export default function NotisPdpaPage() {
           </h2>
           <p>
             Sebarang pertanyaan berkaitan notis ini atau data peribadi anda boleh dihalakan
-            kepada:{' '}
-            <a href="mailto:korban@pijmanufacturing.com.my" className="font-semibold text-primary hover:underline">
-              korban@pijmanufacturing.com.my
+            kepada pejabat PIJ Ventures di talian{' '}
+            <a href="tel:+6072173333" className="font-semibold text-primary hover:underline">
+              07-217 3333
+            </a>{' '}
+            atau WhatsApp{' '}
+            <a
+              href="https://wa.me/60196362640"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-primary hover:underline"
+            >
+              +60 19-636 2640
             </a>
             .
           </p>

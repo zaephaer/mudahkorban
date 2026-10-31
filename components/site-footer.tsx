@@ -51,20 +51,35 @@ export function SiteFooter() {
             </h3>
             <ul className="space-y-2.5 text-xs leading-relaxed text-primary-fixed/90">
               <li className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-primary-fixed shrink-0">mail</span>
-                <a href="mailto:korban@pijmanufacturing.com.my" className="hover:text-white transition-colors">
-                  korban@pijmanufacturing.com.my
+                <span className="material-symbols-outlined text-sm text-primary-fixed shrink-0">call</span>
+                <a
+                  href="https://wa.me/60196362640"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  WhatsApp: +60 19-636 2640 (Cik Nurul)
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-sm text-primary-fixed shrink-0">call</span>
-                <a href="tel:+60000000000" className="hover:text-white transition-colors">
-                  +60 0-000 0000 <span className="text-primary-fixed-dim/70">(placeholder)</span>
+                <a href="tel:+6072173333" className="hover:text-white transition-colors">
+                  Pejabat: 07-217 3333
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-primary-fixed shrink-0">schedule</span>
-                <span>Isnin &ndash; Jumaat, 9:00 pagi &ndash; 6:00 petang</span>
+              <li className="flex items-start gap-2">
+                <span className="material-symbols-outlined mt-0.5 text-sm text-primary-fixed shrink-0">location_on</span>
+                <span>
+                  <strong className="font-semibold text-white">Pusat Ternakan:</strong> Tapak Projek Pertanian Moden,
+                  Padang Hijau Kluang. Temujanji lawatan dialukan.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="material-symbols-outlined mt-0.5 text-sm text-primary-fixed shrink-0">apartment</span>
+                <span>
+                  <strong className="font-semibold text-white">Pejabat:</strong> No 14-01, Jalan Cenderasari 3, Taman
+                  Perbadanan Islam, Larkin, 80350 Johor Bahru, Johor Darul Ta&apos;zim.
+                </span>
               </li>
             </ul>
           </div>

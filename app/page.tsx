@@ -119,7 +119,7 @@ export default function HomePage() {
           <div className="absolute inset-0 z-0">
             <Image
               src={FARM_IMAGE}
-              alt="Ladang Ternakan PIJV Senai"
+              alt="Ladang Ternakan PIJV Kluang"
               fill
               sizes="100vw"
               className="object-cover object-center opacity-30 mix-blend-luminosity"
