@@ -2,14 +2,19 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { writeAudit } from "@/lib/audit";
 
 declare module "next-auth" {
   interface Session {
     user: {
       id: string;
+      role: string;
       name?: string | null;
       email?: string | null;
     };
+  }
+  interface User {
+    role?: string;
   }
 }
 
@@ -38,20 +43,35 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const isValid = await bcrypt.compare(password, user.passwordHash);
         if (!isValid) return null;
 
-        return { id: user.id, name: user.namaPenuh, email: user.emel };
+        if (user.role === "ADMIN") {
+          await writeAudit(prisma, {
+            actor: { id: user.id, email: user.emel },
+            action: "ADMIN_LOGIN",
+            entityType: "User",
+            entityId: user.id,
+          });
+        }
+
+        return { id: user.id, name: user.namaPenuh, email: user.emel, role: user.role };
       },
     }),
   ],
   callbacks: {
     jwt({ token, user, trigger, session }) {
-      if (user) token.id = user.id;
+      if (user) {
+        token.id = user.id;
+        token.role = user.role;
+      }
       // Lets the client push a fresh name into the JWT right after a profile edit,
       // instead of waiting for the next login.
       if (trigger === "update" && session?.name) token.name = session.name;
       return token;
     },
     session({ session, token }) {
-      if (session.user) session.user.id = token.id as string;
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = (token.role as string | undefined) ?? "CUSTOMER";
+      }
       return session;
     },
   },

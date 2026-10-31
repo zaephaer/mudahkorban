@@ -26,6 +26,9 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { data: session, status } = useSession();
+  const visibleNavLinks = NAV_LINKS.filter(
+    (link) => link.href !== '/admin' || session?.user?.role === 'ADMIN',
+  );
 
   return (
     <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-xl supports-[backdrop-filter]:bg-surface/80 shadow-[0_2px_12px_rgba(7,111,76,0.08)]">
@@ -135,7 +138,7 @@ export function SiteHeader() {
         className="hidden lg:block border-b border-outline-variant/30 bg-surface-container-lowest/95"
       >
         <div className="mx-auto flex h-12 max-w-6xl items-center gap-1.5 px-4 sm:px-6">
-          {NAV_LINKS.map((link) => {
+          {visibleNavLinks.map((link) => {
             const active = pathname === link.href;
             return (
               <Link
@@ -170,7 +173,7 @@ export function SiteHeader() {
           className="lg:hidden border-t border-outline-variant/30 bg-surface px-4 py-4 shadow-lg"
         >
           <div className="mx-auto flex max-w-6xl flex-col gap-1">
-            {NAV_LINKS.map((link) => {
+            {visibleNavLinks.map((link) => {
               const active = pathname === link.href;
               return (
                 <Link
