@@ -297,3 +297,22 @@ model PrihatinPayment {
 
   @@map("prihatin_payment")
 }
+
+// ----------------------------------------------------------------------------
+// Audit log (PRD 13.16): one row per admin data-changing action and admin login.
+// Never updated or deleted by application code. The DB-level lock (SELECT+INSERT
+// only for the app role) is a deploy step — see the plan's deploy notes.
+// ----------------------------------------------------------------------------
+model AuditLog {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  actorId    String
+  actorEmail String
+  action     String // ADMIN_LOGIN | BOOKING_STATUS_CHANGE | BOOKING_CANCEL
+  entityType String // User | Booking
+  entityId   String
+  details    Json?
+
+  @@index([entityType, entityId])
+  @@map("audit_log")
+}
