@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { MAX_NAMA, parseBookingInput } from "./booking-input.ts";
+
+const valid = {
+  pakejId: "pkj_1",
+  jumlahBahagian: 2,
+  pilihanAgihan: "AMBIL_SENDIRI",
+  peserta: [{ namaPeserta: "  Ali bin Abu  ", untukSiapa: "" }],
+};
+
+test("accepts a valid booking and trims/normalises peserta fields", () => {
+  const r = parseBookingInput(valid);
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.value.peserta[0].namaPeserta, "Ali bin Abu");
+  assert.equal(r.value.peserta[0].untukSiapa, undefined);
+});
+
+test("rejects bahagian that is not a whole number from 1 to 7", () => {
+  for (const jumlahBahagian of [0, -1, 8, 500, 1.5, Number.NaN, Infinity, "3", null]) {
+    assert.equal(parseBookingInput({ ...valid, jumlahBahagian }).ok, false, String(jumlahBahagian));
+  }
+  assert.equal(parseBookingInput({ ...valid, jumlahBahagian: 7 }).ok, true);
+});
+
+test("rejects an agihan value outside the allowed list", () => {
+  assert.equal(parseBookingInput({ ...valid, pilihanAgihan: "ANYTHING" }).ok, false);
+  assert.equal(parseBookingInput({ ...valid, pilihanAgihan: "" }).ok, false);
+});
+
+test("rejects missing, blank, too many or oversized peserta", () => {
+  assert.equal(parseBookingInput({ ...valid, peserta: [] }).ok, false);
+  assert.equal(parseBookingInput({ ...valid, peserta: "x" }).ok, false);
+  assert.equal(parseBookingInput({ ...valid, peserta: [{ namaPeserta: "   " }] }).ok, false);
+  const eight = Array.from({ length: 8 }, () => ({ namaPeserta: "A" }));
+  assert.equal(parseBookingInput({ ...valid, peserta: eight }).ok, false);
+  const long = "x".repeat(MAX_NAMA + 1);
+  assert.equal(parseBookingInput({ ...valid, peserta: [{ namaPeserta: long }] }).ok, false);
+  assert.equal(
+    parseBookingInput({ ...valid, peserta: [{ namaPeserta: "A", niatKorban: long }] }).ok,
+    false,
+  );
+});
+
+test("rejects a missing or non-string pakejId and non-object input", () => {
+  assert.equal(parseBookingInput({ ...valid, pakejId: "" }).ok, false);
+  assert.equal(parseBookingInput({ ...valid, pakejId: 42 }).ok, false);
+  assert.equal(parseBookingInput(null).ok, false);
+  assert.equal(parseBookingInput("booking").ok, false);
+});

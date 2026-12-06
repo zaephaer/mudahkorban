@@ -3,6 +3,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
+import { parseBookingInput, type BookingInput } from "@/lib/booking-input";
 
 type ActionResult<T> =
   | { ok: true; data: T }
@@ -20,27 +21,21 @@ export async function listPakej(tahunProgram: string) {
   return { ok: true, data: pakej } as const;
 }
 
-export interface CreateBookingInput {
-  pakejId: string;
-  jumlahBahagian: number;
-  pilihanAgihan: string;
-  peserta: { namaPeserta: string; untukSiapa?: string; niatKorban?: string }[];
-}
+export type CreateBookingInput = BookingInput;
 
-export async function createBooking(input: CreateBookingInput): Promise<
+export async function createBooking(rawInput: CreateBookingInput): Promise<
   ActionResult<{ bookingId: string; noTempahan: string; jumlahHarga: number }>
 > {
   const session = await auth();
   if (!session?.user?.id) return unauthorized();
 
-  if (
-    !input.pakejId ||
-    input.jumlahBahagian < 1 ||
-    !input.pilihanAgihan ||
-    input.peserta.length === 0
-  ) {
-    return { ok: false, error: { code: "INVALID_INPUT", message: "Data tempahan tidak lengkap." } };
+  // Server actions are public endpoints: the client form's limits can be bypassed, so the
+  // payload is re-validated here before it touches the DB.
+  const parsed = parseBookingInput(rawInput);
+  if (!parsed.ok) {
+    return { ok: false, error: { code: "INVALID_INPUT", message: parsed.message } };
   }
+  const input = parsed.value;
 
   const pakej = await prisma.pakej.findUnique({ where: { id: input.pakejId } });
   if (!pakej || !pakej.aktif) {
@@ -185,27 +180,48 @@ export async function initiatePayment(bookingId: string) {
   const session = await auth();
   if (!session?.user?.id) return unauthorized();
 
+  if (typeof bookingId !== "string" || !bookingId) {
+    return { ok: false, error: { code: "NOT_FOUND", message: "Tempahan tidak dijumpai." } } as const;
+  }
+
   const booking = await prisma.booking.findFirst({
     where: { id: bookingId, userId: session.user.id },
-    include: { payments: true },
+    select: { id: true, status: true },
   });
   if (!booking) {
     return { ok: false, error: { code: "NOT_FOUND", message: "Tempahan tidak dijumpai." } } as const;
   }
+  // Payment only ever moves a booking out of DITERIMA. Without this, calling the action on a
+  // cancelled or later-stage booking would drag it back to BAYARAN_DITERIMA after its
+  // bahagian had already been released.
+  if (booking.status !== "DITERIMA") {
+    return {
+      ok: false,
+      error: { code: "INVALID_STATUS", message: "Tempahan ini tidak lagi menunggu bayaran." },
+    } as const;
+  }
 
-  const pendingPayment = booking.payments.find((p) => p.status === "PENDING");
-  await prisma.$transaction(async (tx) => {
-    if (pendingPayment) {
-      await tx.payment.update({
-        where: { id: pendingPayment.id },
-        data: { status: "BERJAYA", rujukanPembayaran: `STUB-${Date.now()}` },
-      });
-    }
-    await tx.booking.update({
-      where: { id: booking.id },
+  const paid = await prisma.$transaction(async (tx) => {
+    // Compare-and-set: a concurrent cancel or second payment call between the read above
+    // and this update matches 0 rows instead of overwriting the newer status.
+    const moved = await tx.booking.updateMany({
+      where: { id: booking.id, userId: session.user.id, status: "DITERIMA" },
       data: { status: "BAYARAN_DITERIMA" },
     });
+    if (moved.count === 0) return false;
+
+    await tx.payment.updateMany({
+      where: { bookingId: booking.id, status: "PENDING" },
+      data: { status: "BERJAYA", rujukanPembayaran: `STUB-${Date.now()}` },
+    });
+    return true;
   });
+  if (!paid) {
+    return {
+      ok: false,
+      error: { code: "CONFLICT", message: "Status tempahan baru sahaja berubah. Sila muat semula halaman." },
+    } as const;
+  }
 
   await sendBookingConfirmationEmail(bookingId);
 
@@ -213,7 +229,9 @@ export async function initiatePayment(bookingId: string) {
 }
 
 // Stub: no email provider wired up yet — log what a real Resend call would send.
-export async function sendBookingConfirmationEmail(bookingId: string) {
+// Deliberately NOT exported: every export of a "use server" file is a public endpoint, and
+// this takes any bookingId without an ownership check.
+async function sendBookingConfirmationEmail(bookingId: string) {
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
     include: { user: true, pakej: true },

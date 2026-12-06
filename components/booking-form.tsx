@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBooking, initiatePayment } from '@/app/actions/booking';
+import { AGIHAN_OPTIONS, MAX_PESERTA, type PilihanAgihan } from '@/lib/booking-input';
 
 type Pakej = {
   id: string;
@@ -16,12 +17,6 @@ type Pakej = {
 
 type Peserta = { namaPeserta: string; untukSiapa: string };
 
-const AGIHAN_OPTIONS = [
-  { value: 'AMBIL_SENDIRI', label: 'Ambil 1/3 bahagian daging sendiri' },
-  { value: 'AGIH_SAUDARA', label: 'Agihkan kepada sanak saudara/jiran' },
-  { value: 'SERAH_ASNAF', label: 'Serahkan 100% kepada asnaf (MAIJ)' },
-];
-
 const inputClass =
   'w-full rounded-lg border border-outline-variant/40 bg-surface px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
 
@@ -32,7 +27,7 @@ export function BookingForm({ pakejList }: { pakejList: Pakej[] }) {
 
   const [pakejId, setPakejId] = useState(pakejList[0]?.id ?? '');
   const [jumlahBahagian, setJumlahBahagian] = useState(1);
-  const [pilihanAgihan, setPilihanAgihan] = useState(AGIHAN_OPTIONS[0].value);
+  const [pilihanAgihan, setPilihanAgihan] = useState<PilihanAgihan>(AGIHAN_OPTIONS[0].value);
   const [peserta, setPeserta] = useState<Peserta[]>([{ namaPeserta: '', untukSiapa: '' }]);
 
   const pakej = pakejList.find((p) => p.id === pakejId);
@@ -140,13 +135,15 @@ export function BookingForm({ pakejList }: { pakejList: Pakej[] }) {
           ))}
         </div>
         <div className="mt-2 flex gap-3 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setPeserta((prev) => [...prev, { namaPeserta: '', untukSiapa: '' }])}
-            className="text-primary hover:underline"
-          >
-            + Tambah Peserta
-          </button>
+          {peserta.length < MAX_PESERTA && (
+            <button
+              type="button"
+              onClick={() => setPeserta((prev) => [...prev, { namaPeserta: '', untukSiapa: '' }])}
+              className="text-primary hover:underline"
+            >
+              + Tambah Peserta
+            </button>
+          )}
           {peserta.length > 1 && (
             <button
               type="button"
