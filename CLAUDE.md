@@ -2,123 +2,130 @@
 
 # Mudah Korban — Project Context for Claude Code
 
-> Written 2026-09-04 by Claude in a Cowork (claude.ai) session, handing off to Claude Code CLI.
-> This file exists so a fresh Claude Code session has the same project context that Cowork
-> session built up over several days — read it before making changes. It is a snapshot, not a
-> live source of truth: verify anything load-bearing (current file contents, actual sheet
-> status, whether a "Not Started" item has since been started) against the real code, the
-> Google Sheet, or Azhar directly, rather than trusting this file blindly as it ages.
+> Last updated 2026-12-06 (replaces the 2026-09-04 snapshot). The "what exists" section below
+> was checked against the code on that date. It is still a snapshot: verify anything
+> load-bearing against the code, the Google Sheet, or Azhar before relying on it.
 
 ## What this is
 
-"Mudah Korban" is a Korban/Qurban Program booking web app being built for **PIJ Manufacturing
-(PIJM)** — two programs: **Korban Barakah** (grade/package-based booking with instalment
-payment) and **Korban Prihatin** (flat-rate salary-deducted enrolment for PIJM staff). Azhar is
-building it solo.
+"Mudah Korban" is a Korban/Qurban booking web app for **PIJ Ventures** (formerly PIJ
+Manufacturing, PIJM), built solo by Azhar. Two programs:
+
+- **Korban Barakah**: public, grade/package-based booking of bahagian (1 lembu = 7 bahagian),
+  with instalment payment planned.
+- **Korban Prihatin**: flat-rate, salary-deducted enrolment for company staff. Schema only, no UI.
+
+UI copy is Bahasa Malaysia. Program year is **1448H**, Hari Raya Haji **17 Mei 2027**, booking
+deadline **1 Mei 2027** (constants in `lib/installment-calculator.ts`).
 
 ## Stack
 
-- Next.js **16.3.3** App Router, React 19.2.8, TypeScript 5
-- Tailwind CSS **v4** — CSS-first theming via `@theme inline` in `app/globals.css`, no
-  `tailwind.config.js`. Watch for the v4 pitfall of giving a raw `:root` variable and its
-  `@theme inline` remap the *same* name — that creates a circular `var()` self-reference that
-  silently breaks the color with no build error.
-- Prisma **7.10.0** against PostgreSQL (Neon) — see `prisma/schema.prisma` and
-  `prisma.config.ts`. `.env` (gitignored) needs `DATABASE_URL` / `DATABASE_URL_UNPOOLED`; see
-  `.env.example` for the shape.
-- Auth: Auth.js (email OTP) — not yet implemented in code as of this writing, per the WBS status
-  below.
-- `tsconfig.json` path alias `@/*` → project root, so `components/` at root (alongside `app/`)
-  is imported as `@/components/...`.
-- `package.json` `engines` requires **Node >=24**. (Note: earlier build/verification attempts
-  from the Cowork session's device bridge hit a Linux VM stuck on Node 22 with broken
-  `node_modules` symlinks — an environment issue on that bridge, not a code defect. Running
-  locally via Claude Code should not have this problem.)
+- Next.js **16.3.3** App Router, React 19.2.8, TypeScript 5, Node **>= 24**, pnpm
+- Next 16 renamed middleware: route protection lives in **`proxy.ts`**, not `middleware.ts`.
+  Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
+- Tailwind CSS **v4**, CSS-first theme via `@theme inline` in `app/globals.css`, no
+  `tailwind.config.js`. Material-3-style tokens (`bg-primary`, `text-on-surface`,
+  `bg-surface-container-low`, `text-error`, ...). Pitfall: never give a raw `:root` variable and
+  its `@theme inline` remap the same name; it creates a circular `var()` that silently breaks the
+  colour with no build error.
+- Prisma **7.10.0** + PostgreSQL through `@prisma/adapter-pg` (`lib/prisma.ts`). The DB URL for
+  Migrate lives in `prisma.config.ts` (Prisma 7), not in `schema.prisma`. `.env` needs
+  `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `AUTH_SECRET`; see `.env.example`.
+- Auth.js v5 (`next-auth` beta), **Credentials provider, email + password** (bcrypt), JWT
+  sessions carrying `id` and `role` (`auth.ts`). Not email OTP, despite older docs.
+- Path alias `@/*` → repo root (`@/components/...`, `@/lib/...`).
+
+## Commands
+
+```
+pnpm dev                              # http://localhost:3000
+pnpm test                             # node --test "lib/**/*.test.ts"
+pnpm lint
+pnpm exec tsc --noEmit                # needs one `pnpm dev` run first to generate route types
+pnpm exec prisma migrate dev --name <change>   # after editing schema.prisma; commit the folder
+pnpm exec prisma migrate deploy       # apply migrations (every environment, before new code)
+node prisma/seed.ts                   # seed/refresh the 4 Barakah packages (idempotent)
+pnpm admin:promote <email>            # make a registered user ADMIN (they must sign in again)
+```
+
+## What exists in code (checked 2026-12-06)
+
+| Area | State |
+|---|---|
+| Content pages (`/`, `/tentang-kami`, `/cara-korban`, `/soalan-lazim`, `/hubungi-kami`, `/notis-pdpa`) | Built. Copy follows the client PDF/flyer but is not confirmed final; `/notis-pdpa` is marked DRAF. |
+| Register / login / profile (`/daftar`, `/log-masuk`, `/profil`) | Built (`app/actions/auth.ts`, `app/actions/profile.ts`). |
+| Korban Barakah booking (`/pakej-korban`) | Built: grade, bahagian, peserta, agihan → `createBooking`. No instalment option yet. |
+| Payment | **Stub.** `initiatePayment` marks the booking paid instantly. Gateway not chosen (B1). |
+| Email | **Stub.** Logged to the server console. |
+| Customer portal (`/tempahan-saya`, `/tempahan-saya/[id]`) | Built: list and detail with status stepper. |
+| "Daftar Minat" lead form (homepage, `/hubungi-kami`) | Built: saved to `PendaftaranMinat`. |
+| Admin `/admin` | Real tabs: **Lejar Tempahan** (search, advance status, cancel) and **Minat Konsultasi** (leads, mark contacted). Every other tab, including the KPI dashboard, is static sample data. |
+| Katalog `/katalog` | **Mockup** with hard-coded cattle; prices differ from the real packages. |
+| Korban Prihatin, e-Sijil, invoices/IFCA, analytics | Not built (schema only for Prihatin, e-Sijil and Invois). |
 
 ## Where things live
 
-- `docs/API_CONTRACT.md` — the internal frontend⇄backend contract, covering every user-facing
-  and admin action in the Phase 1 task list. **Read this before building any Server Action or
-  Route Handler** — it documents the intended shape, including placeholder shapes for the
-  blocked/deferred external integrations (see "Key decisions" below). Search it for "DEFERRED"
-  and "BLOCKED" to find what's out of scope for now vs. actively blocking launch.
-- `WBS1.2_Soalan_Skema_DB.docx` — referenced from API_CONTRACT.md as a list of open schema
-  questions pending Azhar's client's confirmation (e.g. Q13, whether a booking can hold multiple
-  `peserta`). I have not read this file's full contents myself — I'm flagging it exists and is
-  referenced, not vouching for what's in it.
-- `prisma/schema.prisma` — full field-level detail behind every model named in the API contract
-  (`Booking`, `PesertaKorban`, `Pakej`, `PeruntukanBahagian`, `Ternakan`, `Payment`,
-  `PenyertaanPrihatin`, `PrihatinPayment`, `Invois`, `ESijil`, `User`, and the `StatusTempahan`
-  enum: `DITERIMA → BAYARAN_DITERIMA → PENYEDIAAN_TERNAKAN → HARI_KORBAN → SELESAI`, or
-  `DIBATALKAN`).
-- `components/site-header.tsx`, `components/site-footer.tsx` — shared layout, wired into
-  `app/layout.tsx`.
-- `app/page.tsx`, `app/tentang-kami/`, `app/cara-korban/`, `app/soalan-lazim/`,
-  `app/hubungi-kami/` — the five built content pages (see WBS 2.x below). All copy in these
-  pages is **placeholder Bahasa Malaysia content** pending a real handoff from PIJ Marketing —
-  don't treat the wording as final/approved.
+- `docs/API_CONTRACT.md`: the intended frontend⇄backend contract for every Phase 1 action.
+  **Read it before building a Server Action or Route Handler.** Search "BLOCKED" and "DEFERRED".
+- `docs/superpowers/`: the admin slice 1 design spec and implementation plan (2026-10-31).
+- `prisma/schema.prisma`: all models. `StatusTempahan`: `DITERIMA → BAYARAN_DITERIMA →
+  PENYEDIAAN_TERNAKAN → HARI_KORBAN → SELESAI`, or `DIBATALKAN`. Many fields carry
+  `ASSUMPTION (Qn)` comments: these are open questions for the client, not settled rules.
+- `prisma/sql/audit-log-lock.sql`: makes `audit_log` append-only. Apply once at go-live.
+- `app/actions/`: Server Actions (`booking.ts`, `admin-booking.ts`, `lead.ts`, `auth.ts`,
+  `profile.ts`).
+- `lib/`: pure rules with tests (`booking-status.ts`, `booking-input.ts`, `lead-input.ts`,
+  `installment-calculator.ts`), plus server helpers (`require-admin.ts`, `audit.ts`,
+  `admin-bookings.ts`, `admin-leads.ts`).
+- Referenced but **not in this repo**: `WBS1.2_Soalan_Skema_DB.docx` (open schema questions,
+  e.g. Q13: can a booking hold several peserta?) and the PRD `prd_korban_pij.md` cited by the
+  specs. Ask Azhar for them.
+
+## Conventions and patterns (follow these)
+
+- **Every export of a `"use server"` file is a public HTTP endpoint**, callable without the UI.
+  Keep helpers unexported, and re-check auth and validate the payload inside every action.
+- Actions return `{ ok: true, ... } | { ok: false, error: { code, message } }` with a Bahasa
+  Malaysia `message` shown to the user. Do not throw to the client.
+- Validate input with a **pure** module in `lib/*-input.ts` shared by the form and the action.
+  Pure lib files are imported by `node --test` with a `.ts` extension, so they must not use the
+  `@/` alias or import Prisma.
+- Admin: `proxy.ts` only redirects. The real check is `requireAdmin()`, which re-reads the role
+  from the DB. Call it at the top of every admin page and action.
+- Status and capacity changes use **compare-and-set** (`updateMany` with the expected current
+  value, then check `count`) inside a transaction, never read-then-write.
+- Admin data changes write an audit row with `writeAudit(tx, ...)` in the same transaction.
+- Use `next/link` for internal links, not raw `<a href="/...">`.
+- Tailwind v4 arbitrary variant syntax is `supports-[backdrop-filter]:`.
+- Quote style is mixed: `lib/` and `app/actions/` use double quotes, components use single.
+  Match the file you are editing; the repo is not fully Prettier-formatted.
+
+## Known open issues (from a review on 2026-12-06)
+
+- Registration accepts any IC, phone and postcode format (no validation).
+- The header shows the old signed-out state after login until a full reload.
+- Most form labels are not linked to inputs (`htmlFor`/`id`). The lead form is fixed.
+- No login rate limiting, no security headers, no `not-found`/`error`/`loading` pages.
+- Prices disagree: homepage vs katalog mock, and 7 bahagian cost more than the advertised
+  per-ekor price. This needs the client's answer.
+- Booking numbers use the calendar year (`KB2026-...`) rather than the program year, and
+  `count()+1` can collide under concurrent bookings.
 
 ## Project tracking
 
-The project plan, task list, and progress ("S-Curve") are tracked in a Google Sheet, not in this
-repo: **"PIJ_Korban_WebApp_Project_Plan"**
+Status and progress live in the Google Sheet **"PIJ_Korban_WebApp_Project_Plan"**
 (`https://docs.google.com/spreadsheets/d/1Rmw6QiUyPlb55VP7od60UaFIe_lQXb7cecFvpDhNtWw/edit`),
-with tabs: Overview & Assumptions, WBS Summary, S-Curve, Detailed Task List, WBS 1.1 Checklist.
-Claude Code can't reach this directly (no Sheets access from the CLI) — if Azhar asks you to
-update task status/progress, tell him it needs updating in the sheet too, since that's the
-system of record for status, not this file.
+the system of record. If you change what is done, remind Azhar to update the sheet too.
 
-## WBS status snapshot (as of 2026-09-04, may already be stale)
+## Key decisions (don't relitigate without asking Azhar)
 
-| # | Work Package | Weight | Status |
-|---|---|---|---|
-| 1 | Project Setup & Architecture | 5% | In Progress |
-| 2 | Content Pages (Frontend, 8 pages) | 8% | In Progress — 2.1–2.6 Done, 2.7 (BM content) Blocked on PIJ Marketing handoff, not a technical blocker |
-| 3 | Booking Flow — Korban Barakah | 10% | Not Started |
-| 4 | Booking Flow — Korban Prihatin | 5% | Not Started |
-| 5 | IFCA Invoice Integration | 10% | **DEFERRED** to a later phase (see decisions below) |
-| 6 | Payment Gateway Integration | 12% | Not Started — **active blocker (B1)**, gateway not yet chosen |
-| 7 | Confirmation & Notifications | 5% | Not Started — email in scope, WhatsApp portion DEFERRED |
-| 8 | Customer Portal (Tempahan Saya) | 10% | Not Started |
-| 9 | E-Sijil Korban (Auto-Certificate) | 4% | Not Started — email in scope, WhatsApp portion DEFERRED |
-| 10 | Security & Compliance (SSL/PDPA/Backup) | 4% | Not Started |
-| 11 | Analytics (GA4/FB Pixel) | 2% | Not Started |
-| 12 | Admin Portal | 15% | Not Started — admin/staff role not yet modeled in Prisma schema |
-| 13 | Testing & UAT | 6% | Not Started |
-| 14 | Deployment & Go-Live | 4% | Not Started |
-
-**In plain terms: only the static marketing/content shell exists in code today.** There is no
-booking flow, no payment integration, no auth, and no admin portal built yet — don't assume
-otherwise just because the site "looks" functional when you run it.
-
-## Key decisions (don't relitigate these without asking Azhar)
-
-- **2026-09-03**: Azhar decided WhatsApp notifications (**B2**) and the IFCA invoice integration
-  (**B3**) are **deferred to a later phase** — on hold until the web app is fully working
-  end-to-end, not merely blocked pending external access/credentials. They may be integrated
-  later, not necessarily right after Phase 1 launch.
-- The **payment gateway (B1)** is unaffected by that decision and remains an **active blocker**
-  for launch — it still needs to be chosen and integrated before go-live.
-- The S-Curve/WBS weights above have **not been re-baselined** for the B2/B3 deferral (i.e. IFCA's
-  10% weight hasn't been redistributed). Whether to do that is explicitly Azhar's call, not
-  something to change unilaterally — there's a note to this effect on the S-Curve tab itself.
-
-## Known gotchas hit so far
-
-- Tailwind v4 arbitrary variant syntax is `supports-[backdrop-filter]:`, not
-  `supports-backdrop-blur:` (the latter looks plausible but isn't a real Tailwind class).
-- Use `next/link`'s `Link` for all internal navigation, not raw `<a href="/...">` — this was
-  missed and had to be fixed in two of the content pages already.
-- `next/font/google` needs real internet access to fetch fonts at dev/build time; in a sandboxed
-  or offline environment it falls back to a system font silently (cosmetic only, not a bug in
-  the code).
-- None of the current content pages touch Prisma/the database, so you don't need a real
-  `DATABASE_URL` to run `pnpm dev` and view them — only once DB-backed features (booking, auth,
-  admin) are built will a real `.env` matter for local dev.
-
-## Suggested next steps
-
-Per Azhar's own WBS priority order, the next unstarted work is either **Booking Flow — Korban
-Barakah (WBS 3.1–3.5)** or **Payment Gateway shortlist/selection (WBS 6.1)** — the latter unblocks
-B1, which is the one active blocker for launch. Confirm with Azhar which he wants to tackle next
-rather than assuming; he's been choosing this interactively.
+- **2026-09-03**: WhatsApp notifications (**B2**) and IFCA invoice integration (**B3**) are
+  **deferred** until the web app works end to end.
+- The **payment gateway (B1)** remains the active launch blocker: it must be chosen and
+  integrated before go-live, and the payment stub removed.
+- S-Curve/WBS weights have not been re-baselined for the B2/B3 deferral; that is Azhar's call.
+- **2026-12-06**: `main` is the only long-lived branch (old `dev` and `port-ai-studio-ui` were
+  merged and deleted). Work on short-lived branches with pull requests into `main`.
+- **2026-12-06**: the old rampai-server / Coolify deployment at `mudahkorban.rampai.my` is
+  retired. The next deployment starts fresh; the `Dockerfile` builds a standalone image and
+  needs `prisma migrate deploy` run against the target DB.
