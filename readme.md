@@ -9,7 +9,7 @@ Booking and management platform for the **PIJ Ventures Korban Program**. Support
 - Database: PostgreSQL via Prisma 7 (`prisma/schema.prisma`, `prisma.config.ts`)
 - Auth: Auth.js v5, email + password (Credentials provider, `auth.ts`)
 - PDF generation (planned, not yet installed): react-pdf / pdf-lib
-- Hosting: rampai-server (Docker / Coolify), see `Dockerfile`
+- Hosting: not set up yet (the previous rampai-server / Coolify deployment is retired). A `Dockerfile` (standalone Next.js build) is ready for a new deployment.
 - Structure: single app, admin portal under `/admin`
 - Node.js >= 24, pnpm
 
