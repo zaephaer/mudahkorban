@@ -10,8 +10,13 @@ type AuditDb = Pick<Prisma.TransactionClient, "auditLog">;
 
 export interface AuditEntry {
   actor: AuditActor;
-  action: "ADMIN_LOGIN" | "BOOKING_STATUS_CHANGE" | "BOOKING_CANCEL";
-  entityType: "User" | "Booking";
+  action:
+    | "ADMIN_LOGIN"
+    | "BOOKING_STATUS_CHANGE"
+    | "BOOKING_CANCEL"
+    | "LEAD_CONTACTED"
+    | "LEAD_REOPENED";
+  entityType: "User" | "Booking" | "PendaftaranMinat";
   entityId: string;
   details?: Prisma.InputJsonValue;
 }

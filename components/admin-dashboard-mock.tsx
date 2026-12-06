@@ -6,6 +6,7 @@ import Link from 'next/link';
 const TABS = [
   { id: 'kpi', label: 'Papan Pemuka KPI', icon: 'dashboard', badge: 'Ringkasan' },
   { id: 'tempahan', label: 'Lejar Tempahan', icon: 'receipt_long' },
+  { id: 'minat', label: 'Minat Konsultasi', icon: 'contact_phone' },
   { id: 'ternakan', label: 'Ternakan & DVS RFID', icon: 'pets', count: 5 },
   { id: 'prihatin', label: 'Korban Prihatin Staf', icon: 'badge', count: 2 },
   { id: 'h14', label: 'Polisi H-14 & Pemulangan', icon: 'assignment_return', count: 1 },
@@ -17,9 +18,14 @@ export type TabId = (typeof TABS)[number]['id'];
 export function AdminDashboardMock({
   initialTab = 'kpi',
   tempahanSlot,
+  minatSlot,
+  minatBaru = 0,
 }: {
   initialTab?: TabId;
   tempahanSlot?: ReactNode;
+  minatSlot?: ReactNode;
+  /** Live count of leads not yet contacted, shown on the tab. */
+  minatBaru?: number;
 }) {
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
 
@@ -28,8 +34,8 @@ export function AdminDashboardMock({
       <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
         <span className="material-symbols-outlined text-lg text-amber-600">construction</span>
         <p>
-          <strong>Data campuran.</strong> Tab <strong>Lejar Tempahan</strong> menggunakan data
-          sebenar. Papan Pemuka KPI dan tab lain masih paparan visual dengan <strong>data contoh</strong>{' '}
+          <strong>Data campuran.</strong> Tab <strong>Lejar Tempahan</strong> dan{' '}
+          <strong>Minat Konsultasi</strong> menggunakan data sebenar. Papan Pemuka KPI dan tab lain masih paparan visual dengan <strong>data contoh</strong>{' '}
           (static) — belum bersambung ke pangkalan data. Hanya admin boleh melihat halaman ini.
         </p>
       </div>
@@ -84,6 +90,14 @@ export function AdminDashboardMock({
                 <span className="material-symbols-outlined shrink-0 text-base">{tab.icon}</span>
                 <span className="truncate">{tab.label}</span>
               </div>
+              {tab.id === 'minat' && minatBaru > 0 && (
+                <span
+                  aria-label={`${minatBaru} belum dihubungi`}
+                  className="shrink-0 rounded-full bg-error px-2 py-0.5 font-mono text-[10px] font-bold text-on-error"
+                >
+                  {minatBaru}
+                </span>
+              )}
               {'count' in tab && (
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
@@ -111,6 +125,8 @@ export function AdminDashboardMock({
         <KpiTab />
       ) : activeTab === 'tempahan' && tempahanSlot ? (
         tempahanSlot
+      ) : activeTab === 'minat' && minatSlot ? (
+        minatSlot
       ) : (
         <PlaceholderTab label={TABS.find((t) => t.id === activeTab)!.label} />
       )}

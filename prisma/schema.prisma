@@ -308,11 +308,30 @@ model AuditLog {
   createdAt  DateTime @default(now())
   actorId    String
   actorEmail String
-  action     String // ADMIN_LOGIN | BOOKING_STATUS_CHANGE | BOOKING_CANCEL
-  entityType String // User | Booking
+  action     String // ADMIN_LOGIN | BOOKING_STATUS_CHANGE | BOOKING_CANCEL | LEAD_CONTACTED | LEAD_REOPENED
+  entityType String // User | Booking | PendaftaranMinat
   entityId   String
   details    Json?
 
   @@index([entityType, entityId])
   @@map("audit_log")
+}
+
+// Leads from the public "Daftar Minat & Konsultasi Percuma" form (homepage, /hubungi-kami).
+// Not tied to a User: visitors submit this before (or instead of) registering.
+model PendaftaranMinat {
+  id              String    @id @default(cuid())
+  namaPenuh       String
+  noTelefon       String // normalised to digits, local format, e.g. "0123456789"
+  pakejPilihan    String
+  pelanBayaran    String
+  catatan         String?
+  persetujuanPdpa Boolean // must be true: the form cannot be sent without consent
+  dihubungiPada   DateTime? // set when an admin marks the lead as contacted
+  dihubungiOleh   String? // admin email
+  createdAt       DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([noTelefon, createdAt])
+  @@map("pendaftaran_minat")
 }
