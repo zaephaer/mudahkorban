@@ -9,7 +9,7 @@ Booking and management platform for the **PIJ Ventures Korban Program**. Support
 - Database: PostgreSQL via Prisma 7 (`prisma/schema.prisma`, `prisma.config.ts`)
 - Auth: Auth.js v5, email + password (Credentials provider, `auth.ts`)
 - PDF generation (planned, not yet installed): react-pdf / pdf-lib
-- Hosting: not set up yet (the previous rampai-server / Coolify deployment is retired). A `Dockerfile` (standalone Next.js build) is ready for a new deployment.
+- Hosting: Vercel (region `sin1`, Singapore) with Neon Postgres (Singapore), see "Deploying" below. The previous rampai-server / Coolify deployment is retired; the `Dockerfile` is kept for self-hosting.
 - Structure: single app, admin portal under `/admin`
 - Node.js >= 24, pnpm
 
@@ -42,6 +42,16 @@ What works today: content pages, registration/login, Korban Barakah booking flow
 Checks: `pnpm test` (unit tests in `lib/**/*.test.ts`), `pnpm lint`, `pnpm exec tsc --noEmit`.
 
 When you change `prisma/schema.prisma`, create a migration with `pnpm exec prisma migrate dev --name <change>` and commit the generated folder under `prisma/migrations/`. Every deployment must run `prisma migrate deploy` before the new code serves traffic.
+
+## Deploying (Vercel)
+
+- Every push to `main` deploys to production; other branches get preview deployments.
+- `vercel.json` pins functions to `sin1` (Singapore, next to the database) and runs
+  `prisma generate`, then `prisma migrate deploy`, then `next build`, so migrations are applied on each deploy.
+- The Neon integration provides `DATABASE_URL` (pooled, used by the app) and `DATABASE_URL_UNPOOLED` (direct, used by Prisma Migrate). `AUTH_SECRET` is set separately per environment.
+- One-off scripts against production: `vercel env pull .env.production.local --environment=production --yes`, then in PowerShell
+  `$env:DOTENV_CONFIG_PATH=".env.production.local"; node prisma/seed.ts` (or `pnpm admin:promote <email>`). Delete the file afterwards.
+- At go-live, apply `prisma/sql/audit-log-lock.sql` once to the production database.
 
 ## Branching & Commit Convention
 
