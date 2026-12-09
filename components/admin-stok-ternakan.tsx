@@ -54,9 +54,16 @@ function GredCard({ gred }: { gred: AdminStokGred }) {
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 id={`gred-${gred.pakejId}`} className="font-display text-lg font-black text-on-surface">
-            {gred.namaGred}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id={`gred-${gred.pakejId}`} className="font-display text-lg font-black text-on-surface">
+              {gred.namaGred}
+            </h2>
+            {!gred.aktif && (
+              <span className="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
+                Tidak aktif
+              </span>
+            )}
+          </div>
           <p className="text-xs text-on-surface-variant">
             Stok semasa:{' '}
             <strong className="text-on-surface">
@@ -213,7 +220,10 @@ function StokForm({ pakejId, stokEkor, minimum }: { pakejId: string; stokEkor: n
         Stok (ekor)
       </label>
       <div className="flex gap-2">
+        {/* Keyed on the stored value so it remounts with the server value after revalidation;
+            keying only the input keeps the success/error message. */}
         <input
+          key={stokEkor ?? ''}
           id={inputId}
           name="stok"
           type="text"
@@ -221,6 +231,7 @@ function StokForm({ pakejId, stokEkor, minimum }: { pakejId: string; stokEkor: n
           autoComplete="off"
           defaultValue={stokEkor ?? ''}
           placeholder="Tanpa had"
+          onChange={() => setMesej(null)}
           aria-describedby={mesej ? `${helperId} ${mesejId}` : helperId}
           aria-invalid={mesej?.jenis === 'ralat' || undefined}
           className="min-w-0 flex-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm"
@@ -265,6 +276,7 @@ function KodForm({ ternakanId, kodTernakan, nombor }: { ternakanId: string; kodT
       </label>
       <div className="flex gap-2">
         <input
+          key={kodTernakan ?? ''}
           id={inputId}
           name="kod"
           type="text"
@@ -273,6 +285,7 @@ function KodForm({ ternakanId, kodTernakan, nombor }: { ternakanId: string; kodT
           maxLength={MAX_KOD}
           defaultValue={kodTernakan ?? ''}
           placeholder="cth. COW-27-0456"
+          onChange={() => setMesej(null)}
           aria-describedby={mesej ? mesejId : undefined}
           aria-invalid={mesej?.jenis === 'ralat' || undefined}
           className="w-40 rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-1.5 font-mono text-xs uppercase"

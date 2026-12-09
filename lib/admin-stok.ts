@@ -6,6 +6,7 @@ import { ringkasanStok, type RingkasanStok } from "@/lib/stok";
 export interface AdminStokGred {
   pakejId: string;
   namaGred: string;
+  aktif: boolean;
   stokEkor: number | null;
   bilanganTernakan: number;
   lembuPenuh: number;
@@ -30,6 +31,7 @@ export async function listStokTernakan(tahunProgram: string): Promise<AdminStokG
     select: {
       id: true,
       namaGred: true,
+      aktif: true,
       stokEkor: true,
       bilanganTernakan: true,
       ternakan: {
@@ -52,6 +54,7 @@ export async function listStokTernakan(tahunProgram: string): Promise<AdminStokG
   return pakejList.map((pakej) => ({
     pakejId: pakej.id,
     namaGred: pakej.namaGred,
+    aktif: pakej.aktif,
     stokEkor: pakej.stokEkor,
     bilanganTernakan: pakej.bilanganTernakan,
     lembuPenuh: pakej.ternakan.filter((t) => t.bahagianTerjual >= t.bahagianMaksimum).length,

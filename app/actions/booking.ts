@@ -138,6 +138,9 @@ const MAX_CAS_RETRIES = 10;
 // bookings cannot both open the last lembu. Under READ COMMITTED a concurrent writer's
 // uncommitted increment blocks our UPDATE until it commits; Postgres then re-checks the
 // WHERE against the new value, matches 0 rows, and we re-read and re-check stock.
+// The CAS also matches the stokEkor we read, guarding the other direction: admin's
+// setStokPakej CASes on bilanganTernakan, so if it lowers stock after our check, our update
+// matches 0 rows and we re-check against the new stock instead of opening one too many.
 async function bukaLembu(tx: Prisma.TransactionClient, pakejId: string): Promise<Ternakan> {
   for (let attempt = 0; attempt <= MAX_CAS_RETRIES; attempt++) {
     const pakej = await tx.pakej.findUniqueOrThrow({
@@ -150,7 +153,7 @@ async function bukaLembu(tx: Prisma.TransactionClient, pakejId: string): Promise
     }
 
     const claimed = await tx.pakej.updateMany({
-      where: { id: pakejId, bilanganTernakan: n },
+      where: { id: pakejId, bilanganTernakan: n, stokEkor: pakej.stokEkor },
       data: { bilanganTernakan: { increment: 1 } },
     });
     if (claimed.count === 1) {

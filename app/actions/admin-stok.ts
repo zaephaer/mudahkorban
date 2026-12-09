@@ -78,6 +78,9 @@ export async function setKodTernakan(ternakanId: string, raw: string): Promise<A
   const actor = await requireAdmin();
   if (!actor) return FORBIDDEN();
   if (!isSaneId(ternakanId)) return INVALID_ID();
+  if (typeof raw !== "string" || raw.length > 200) {
+    return fail("INVALID_INPUT", "Nombor tag tidak sah.");
+  }
 
   const parsed = parseKodTernakan(raw);
   if (!parsed.ok) return fail("INVALID_INPUT", parsed.message);
@@ -90,6 +93,8 @@ export async function setKodTernakan(ternakanId: string, raw: string): Promise<A
         select: { kodTernakan: true },
       });
       if (!ternakan) return fail("NOT_FOUND", "Ternakan tidak dijumpai.");
+      // Unchanged: nothing to write or audit.
+      if (ternakan.kodTernakan === kodTernakan) return { ok: true };
 
       await tx.ternakan.update({ where: { id: ternakanId }, data: { kodTernakan } });
 
