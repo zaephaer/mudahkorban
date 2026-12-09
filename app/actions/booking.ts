@@ -14,14 +14,6 @@ function unauthorized(): ActionResult<never> {
   return { ok: false, error: { code: "UNAUTHORIZED", message: "Sila log masuk dahulu." } };
 }
 
-export async function listPakej(tahunProgram: string) {
-  const pakej = await prisma.pakej.findMany({
-    where: { aktif: true, tahunProgram },
-    orderBy: { harga: "desc" },
-  });
-  return { ok: true, data: pakej } as const;
-}
-
 export type CreateBookingInput = BookingInput;
 
 export async function createBooking(rawInput: CreateBookingInput): Promise<

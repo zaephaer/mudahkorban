@@ -3,7 +3,7 @@ import { MudahKorbanLogo } from './mudah-korban-logo';
 
 const FOOTER_LINKS = [
   { href: '/', label: 'Laman Utama' },
-  { href: '/pakej-korban', label: 'Pakej Korban' },
+  { href: '/katalog', label: 'Pakej Korban' },
   { href: '/cara-korban', label: 'Cara Korban' },
   { href: '/tentang-kami', label: 'Tentang Kami' },
   { href: '/soalan-lazim', label: 'Soalan Lazim' },

@@ -62,7 +62,7 @@ export async function registerUser(formData: FormData): Promise<ActionResult> {
     await signIn("credentials", {
       email: emel,
       password,
-      redirectTo: "/pakej-korban",
+      redirectTo: "/katalog",
     });
   } catch (error) {
     if (error instanceof AuthError) {

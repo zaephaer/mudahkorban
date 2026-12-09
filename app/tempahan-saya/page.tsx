@@ -19,7 +19,7 @@ export default async function TempahanSayaPage() {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="font-display text-2xl font-extrabold text-on-surface md:text-3xl">Tempahan Saya</h1>
         <Link
-          href="/pakej-korban"
+          href="/katalog"
           className="rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-on-primary hover:bg-primary-container"
         >
           Tempah Baharu

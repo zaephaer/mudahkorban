@@ -18,8 +18,7 @@ function getInitials(name?: string | null) {
 
 const NAV_LINKS = [
   { href: '/', label: 'Utama', icon: 'home' },
-  { href: '/pakej-korban', label: 'Pakej Korban', icon: 'sell' },
-  { href: '/katalog', label: 'Katalog', icon: 'grid_view' },
+  { href: '/katalog', label: 'Pakej Korban', icon: 'sell' },
   { href: '/cara-korban', label: 'Cara Korban', icon: 'format_list_numbered' },
   { href: '/hubungi-kami', label: 'Hubungi Kami', icon: 'contact_support' },
   { href: '/admin', label: 'Portal Admin', icon: 'admin_panel_settings' },

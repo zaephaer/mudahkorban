@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
-const PROTECTED_PATHS = ["/pakej-korban", "/tempahan-saya", "/profil"];
+const PROTECTED_PATHS = ["/tempahan-saya", "/profil"];
 
 function matchesPath(pathname: string, path: string) {
   return pathname === path || pathname.startsWith(`${path}/`);
@@ -32,5 +32,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/pakej-korban/:path*", "/tempahan-saya/:path*", "/profil/:path*", "/admin/:path*"],
+  matcher: ["/tempahan-saya/:path*", "/profil/:path*", "/admin/:path*"],
 };
