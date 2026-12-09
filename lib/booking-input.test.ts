@@ -4,6 +4,7 @@ import { MAX_NAMA, parseBookingInput } from "./booking-input.ts";
 
 const valid = {
   pakejId: "pkj_1",
+  jenisTempahan: "BAHAGIAN",
   jumlahBahagian: 2,
   pilihanAgihan: "AMBIL_SENDIRI",
   peserta: [{ namaPeserta: "  Ali bin Abu  ", untukSiapa: "" }],
@@ -17,11 +18,30 @@ test("accepts a valid booking and trims/normalises peserta fields", () => {
   assert.equal(r.value.peserta[0].untukSiapa, undefined);
 });
 
-test("rejects bahagian that is not a whole number from 1 to 7", () => {
-  for (const jumlahBahagian of [0, -1, 8, 500, 1.5, Number.NaN, Infinity, "3", null]) {
-    assert.equal(parseBookingInput({ ...valid, jumlahBahagian }).ok, false, String(jumlahBahagian));
-  }
-  assert.equal(parseBookingInput({ ...valid, jumlahBahagian: 7 }).ok, true);
+test("bahagian booking allows 1 to 6 only", () => {
+  for (const n of [0, 7, 8, 1.5, "3", null]) assert.equal(parseBookingInput({ ...valid, jumlahBahagian: n }).ok, false, String(n));
+  assert.equal(parseBookingInput({ ...valid, jumlahBahagian: 6 }).ok, true);
+});
+test("7 bahagian message points to Seekor", () => {
+  const r = parseBookingInput({ ...valid, jumlahBahagian: 7 });
+  assert.equal(r.ok, false); if (r.ok) return;
+  assert.match(r.message, /Seekor/);
+});
+test("seekor booking is always 7 bahagian", () => {
+  const r = parseBookingInput({ ...valid, jenisTempahan: "SEEKOR", jumlahBahagian: 2 });
+  assert.equal(r.ok, true); if (!r.ok) return;
+  assert.equal(r.value.jumlahBahagian, 7);
+});
+test("rejects unknown jenisTempahan", () => {
+  for (const j of ["", "EKOR", undefined, 1]) assert.equal(parseBookingInput({ ...valid, jenisTempahan: j }).ok, false, String(j));
+});
+test("peserta may not exceed bahagian", () => {
+  const dua = [{ namaPeserta: "A" }, { namaPeserta: "B" }];
+  assert.equal(parseBookingInput({ ...valid, jumlahBahagian: 1, peserta: dua }).ok, false);
+  assert.equal(parseBookingInput({ ...valid, jumlahBahagian: 2, peserta: dua }).ok, true);
+  const lapan = Array.from({ length: 8 }, (_, i) => ({ namaPeserta: `P${i}` }));
+  assert.equal(parseBookingInput({ ...valid, jenisTempahan: "SEEKOR", peserta: lapan }).ok, false);
+  assert.equal(parseBookingInput({ ...valid, jenisTempahan: "SEEKOR", peserta: lapan.slice(0, 7) }).ok, true);
 });
 
 test("rejects an agihan value outside the allowed list", () => {

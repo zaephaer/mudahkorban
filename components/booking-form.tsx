@@ -51,6 +51,7 @@ export function BookingForm({ pakejList }: { pakejList: Pakej[] }) {
     startTransition(async () => {
       const bookingResult = await createBooking({
         pakejId,
+        jenisTempahan: 'BAHAGIAN',
         jumlahBahagian,
         pilihanAgihan,
         peserta: peserta.map((p) => ({ namaPeserta: p.namaPeserta, untukSiapa: p.untukSiapa || undefined })),
@@ -107,9 +108,9 @@ export function BookingForm({ pakejList }: { pakejList: Pakej[] }) {
         <input
           type="number"
           min={1}
-          max={7}
+          max={6}
           value={jumlahBahagian}
-          onChange={(e) => setJumlahBahagian(Math.max(1, Math.min(7, Number(e.target.value) || 1)))}
+          onChange={(e) => setJumlahBahagian(Math.max(1, Math.min(6, Number(e.target.value) || 1)))}
           className={`${inputClass} max-w-32`}
         />
       </section>

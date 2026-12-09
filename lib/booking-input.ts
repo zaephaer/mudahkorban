@@ -1,6 +1,8 @@
 // Server-side validation for createBooking. Pure (no imports) so it runs under `node --test`
 // and can be shared with the client form, which must offer the same agihan values.
 
+import { BAHAGIAN_SEEKOR, MAX_BAHAGIAN_TEMPAHAN, type Jenis } from "./harga.ts";
+
 export const AGIHAN_OPTIONS = [
   { value: "AMBIL_SENDIRI", label: "Ambil 1/3 bahagian daging sendiri" },
   { value: "AGIH_SAUDARA", label: "Agihkan kepada sanak saudara/jiran" },
@@ -9,15 +11,15 @@ export const AGIHAN_OPTIONS = [
 
 export type PilihanAgihan = (typeof AGIHAN_OPTIONS)[number]["value"];
 
-// 1 ekor = 7 bahagian. A single booking never spans more than one animal's worth.
-export const MAX_BAHAGIAN = 7;
 // How many peserta a booking may hold is still open (WBS 1.2 Q13). Capped at 7 for now:
 // a bahagian cannot be split further, so more than 7 names per booking cannot be valid.
+// A booking also cannot hold more peserta than bahagian.
 export const MAX_PESERTA = 7;
 export const MAX_NAMA = 100;
 
 export interface BookingInput {
   pakejId: string;
+  jenisTempahan: Jenis;
   jumlahBahagian: number;
   pilihanAgihan: PilihanAgihan;
   peserta: { namaPeserta: string; untukSiapa?: string; niatKorban?: string }[];
@@ -47,14 +49,21 @@ export function parseBookingInput(raw: unknown): ParseResult {
     return fail("Sila pilih gred pakej.");
   }
 
-  const jumlahBahagian = r.jumlahBahagian;
-  if (
-    typeof jumlahBahagian !== "number" ||
-    !Number.isInteger(jumlahBahagian) ||
-    jumlahBahagian < 1 ||
-    jumlahBahagian > MAX_BAHAGIAN
-  ) {
-    return fail(`Bilangan bahagian mesti antara 1 hingga ${MAX_BAHAGIAN}.`);
+  if (r.jenisTempahan !== "BAHAGIAN" && r.jenisTempahan !== "SEEKOR") {
+    return fail("Sila pilih jenis tempahan.");
+  }
+  const jenisTempahan: Jenis = r.jenisTempahan;
+
+  let jumlahBahagian: number;
+  if (jenisTempahan === "SEEKOR") {
+    jumlahBahagian = BAHAGIAN_SEEKOR;
+  } else {
+    const n = r.jumlahBahagian;
+    if (n === BAHAGIAN_SEEKOR) return fail("Untuk 7 bahagian, sila pilih tempahan Seekor (lebih jimat).");
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > MAX_BAHAGIAN_TEMPAHAN) {
+      return fail(`Bilangan bahagian mesti antara 1 hingga ${MAX_BAHAGIAN_TEMPAHAN}.`);
+    }
+    jumlahBahagian = n;
   }
 
   const agihan = AGIHAN_OPTIONS.find((o) => o.value === r.pilihanAgihan);
@@ -63,8 +72,9 @@ export function parseBookingInput(raw: unknown): ParseResult {
   if (!Array.isArray(r.peserta) || r.peserta.length === 0) {
     return fail("Sila masukkan sekurang-kurangnya seorang peserta.");
   }
-  if (r.peserta.length > MAX_PESERTA) {
-    return fail(`Maksimum ${MAX_PESERTA} peserta bagi setiap tempahan.`);
+  const maxPeserta = Math.min(MAX_PESERTA, jumlahBahagian);
+  if (r.peserta.length > maxPeserta) {
+    return fail(`Maksimum ${maxPeserta} peserta bagi ${jumlahBahagian} bahagian.`);
   }
 
   const peserta: BookingInput["peserta"] = [];
@@ -84,6 +94,6 @@ export function parseBookingInput(raw: unknown): ParseResult {
 
   return {
     ok: true,
-    value: { pakejId: r.pakejId, jumlahBahagian, pilihanAgihan: agihan.value, peserta },
+    value: { pakejId: r.pakejId, jenisTempahan, jumlahBahagian, pilihanAgihan: agihan.value, peserta },
   };
 }
