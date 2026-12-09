@@ -15,8 +15,10 @@ export interface AuditEntry {
     | "BOOKING_STATUS_CHANGE"
     | "BOOKING_CANCEL"
     | "LEAD_CONTACTED"
-    | "LEAD_REOPENED";
-  entityType: "User" | "Booking" | "PendaftaranMinat";
+    | "LEAD_REOPENED"
+    | "PAKEJ_STOK_CHANGE"
+    | "TERNAKAN_KOD_CHANGE";
+  entityType: "User" | "Booking" | "PendaftaranMinat" | "Pakej" | "Ternakan";
   entityId: string;
   details?: Prisma.InputJsonValue;
 }

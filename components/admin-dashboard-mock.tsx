@@ -7,7 +7,7 @@ const TABS = [
   { id: 'kpi', label: 'Papan Pemuka KPI', icon: 'dashboard', badge: 'Ringkasan' },
   { id: 'tempahan', label: 'Lejar Tempahan', icon: 'receipt_long' },
   { id: 'minat', label: 'Minat Konsultasi', icon: 'contact_phone' },
-  { id: 'ternakan', label: 'Ternakan & DVS RFID', icon: 'pets', count: 5 },
+  { id: 'ternakan', label: 'Stok & Ternakan', icon: 'pets' },
   { id: 'prihatin', label: 'Korban Prihatin Staf', icon: 'badge', count: 2 },
   { id: 'h14', label: 'Polisi H-14 & Pemulangan', icon: 'assignment_return', count: 1 },
   { id: 'audit', label: 'Log Audit Syariah', icon: 'verified_user', badge: 'Integriti' },
@@ -19,11 +19,13 @@ export function AdminDashboardMock({
   initialTab = 'kpi',
   tempahanSlot,
   minatSlot,
+  ternakanSlot,
   minatBaru = 0,
 }: {
   initialTab?: TabId;
   tempahanSlot?: ReactNode;
   minatSlot?: ReactNode;
+  ternakanSlot?: ReactNode;
   /** Live count of leads not yet contacted, shown on the tab. */
   minatBaru?: number;
 }) {
@@ -34,8 +36,8 @@ export function AdminDashboardMock({
       <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
         <span className="material-symbols-outlined text-lg text-amber-600">construction</span>
         <p>
-          <strong>Data campuran.</strong> Tab <strong>Lejar Tempahan</strong> dan{' '}
-          <strong>Minat Konsultasi</strong> menggunakan data sebenar. Papan Pemuka KPI dan tab lain masih paparan visual dengan <strong>data contoh</strong>{' '}
+          <strong>Data campuran.</strong> Tab <strong>Lejar Tempahan</strong>,{' '}
+          <strong>Minat Konsultasi</strong> dan <strong>Stok &amp; Ternakan</strong> menggunakan data sebenar. Papan Pemuka KPI dan tab lain masih paparan visual dengan <strong>data contoh</strong>{' '}
           (static) — belum bersambung ke pangkalan data. Hanya admin boleh melihat halaman ini.
         </p>
       </div>
@@ -127,6 +129,8 @@ export function AdminDashboardMock({
         tempahanSlot
       ) : activeTab === 'minat' && minatSlot ? (
         minatSlot
+      ) : activeTab === 'ternakan' && ternakanSlot ? (
+        ternakanSlot
       ) : (
         <PlaceholderTab label={TABS.find((t) => t.id === activeTab)!.label} />
       )}
