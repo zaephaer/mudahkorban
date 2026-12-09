@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { STATUS_LABEL } from '@/lib/booking-status';
+import { labelTempahan } from '@/lib/harga';
 import type { listBookings } from '@/lib/admin-bookings';
 
 type Ledger = Awaited<ReturnType<typeof listBookings>>;
@@ -55,7 +56,7 @@ export function AdminBookingLedger({
               <th className="py-2 pr-3">No. Tempahan</th>
               <th className="py-2 pr-3">Pelanggan</th>
               <th className="py-2 pr-3">Pakej</th>
-              <th className="py-2 pr-3">Bahagian</th>
+              <th className="py-2 pr-3">Jenis</th>
               <th className="py-2 pr-3">Jumlah</th>
               <th className="py-2 pr-3">Status</th>
               <th className="py-2">Tarikh</th>
@@ -81,7 +82,7 @@ export function AdminBookingLedger({
                   <div className="text-on-surface-variant">{r.user.emel}</div>
                 </td>
                 <td className="py-2.5 pr-3">{r.pakej.namaGred}</td>
-                <td className="py-2.5 pr-3">{r.jumlahBahagian}</td>
+                <td className="py-2.5 pr-3">{labelTempahan(r.jenisTempahan, r.jumlahBahagian)}</td>
                 <td className="py-2.5 pr-3">RM {Number(r.jumlahHarga).toLocaleString('ms-MY')}</td>
                 <td className="py-2.5 pr-3 font-bold">{STATUS_LABEL[r.status]}</td>
                 <td className="py-2.5">{r.createdAt.toLocaleDateString('ms-MY')}</td>

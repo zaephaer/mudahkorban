@@ -2,7 +2,7 @@
 
 # Mudah Korban — Project Context for Claude Code
 
-> Last updated 2026-12-06 (replaces the 2026-09-04 snapshot). The "what exists" section below
+> Last updated 2026-12-09 (replaces the 2026-12-06 snapshot). The "what exists" section below
 > was checked against the code on that date. It is still a snapshot: verify anything
 > load-bearing against the code, the Google Sheet, or Azhar before relying on it.
 
@@ -48,19 +48,19 @@ node prisma/seed.ts                   # seed/refresh the 4 Barakah packages (ide
 pnpm admin:promote <email>            # make a registered user ADMIN (they must sign in again)
 ```
 
-## What exists in code (checked 2026-12-06)
+## What exists in code (checked 2026-12-09)
 
 | Area | State |
 |---|---|
 | Content pages (`/`, `/tentang-kami`, `/cara-korban`, `/soalan-lazim`, `/hubungi-kami`, `/notis-pdpa`) | Built. Copy follows the client PDF/flyer but is not confirmed final; `/notis-pdpa` is marked DRAF. |
 | Register / login / profile (`/daftar`, `/log-masuk`, `/profil`) | Built (`app/actions/auth.ts`, `app/actions/profile.ts`). |
-| Korban Barakah booking (`/pakej-korban`) | Built: grade, bahagian, peserta, agihan → `createBooking`. No instalment option yet. |
 | Payment | **Stub.** `initiatePayment` marks the booking paid instantly. Gateway not chosen (B1). |
 | Email | **Stub.** Logged to the server console. |
 | Customer portal (`/tempahan-saya`, `/tempahan-saya/[id]`) | Built: list and detail with status stepper. |
 | "Daftar Minat" lead form (homepage, `/hubungi-kami`) | Built: saved to `PendaftaranMinat`. |
-| Admin `/admin` | Real tabs: **Lejar Tempahan** (search, advance status, cancel) and **Minat Konsultasi** (leads, mark contacted). Every other tab, including the KPI dashboard, is static sample data. |
-| Katalog `/katalog` | **Mockup** with hard-coded cattle; prices differ from the real packages. |
+| Admin `/admin` | Real tabs: **Lejar Tempahan** (search, advance status, cancel) and **Minat Konsultasi** (leads, mark contacted). The **Stok & Ternakan** tab is also real (stock per grade, tag numbers). Every other tab, including the KPI dashboard, is static sample data. |
+| Katalog `/katalog` (booking) | The single real catalogue and booking flow: filters by grade and Bahagian/Seekor, stock status, booking form → `createBooking`. `/pakej-korban` permanently redirects here. Seekor booking at the per-ekor price; Bahagian 1-6; peserta <= bahagian. No instalment option yet. Grade data and images in `lib/gred.ts` (placeholder photos; real ones pending from PIJV). |
+| Stock | Per-grade stock: `Pakej.stokEkor` (null = unlimited); `bilanganTernakan` is a compare-and-set counter. |
 | Korban Prihatin, e-Sijil, invoices/IFCA, analytics | Not built (schema only for Prihatin, e-Sijil and Invois). |
 
 ## Where things live
@@ -106,8 +106,9 @@ pnpm admin:promote <email>            # make a registered user ADMIN (they must 
 - The header shows the old signed-out state after login until a full reload.
 - Most form labels are not linked to inputs (`htmlFor`/`id`). The lead form is fixed.
 - No login rate limiting, no security headers, no `not-found`/`error`/`loading` pages.
-- Prices disagree: homepage vs katalog mock, and 7 bahagian cost more than the advertised
-  per-ekor price. This needs the client's answer.
+- Grade photos are placeholders pending real ones from PIJV.
+- Migration `20261209000000_katalog_stok_seekor` was generated offline and has not yet been applied or tested against a DB.
+- The meaning of "Bahagian Telah Ditempah" is an assumption pending client confirmation.
 - Booking numbers use the calendar year (`KB2026-...`) rather than the program year, and
   `count()+1` can collide under concurrent bookings.
 

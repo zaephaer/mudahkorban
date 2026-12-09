@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { AdminBookingActions } from '@/components/admin-booking-actions';
 import { getBookingDetail } from '@/lib/admin-bookings';
 import { canCancel, nextStatus, STATUS_LABEL } from '@/lib/booking-status';
+import { labelTempahan } from '@/lib/harga';
 import { requireAdmin } from '@/lib/require-admin';
 
 export const metadata = { title: 'Butiran Tempahan — Portal Admin' };
@@ -31,7 +32,7 @@ export default async function AdminBookingDetailPage({
           <div>
             <h1 className="font-display text-2xl font-extrabold text-on-surface">{booking.noTempahan}</h1>
             <p className="mt-1 text-sm text-on-surface-variant">
-              {booking.pakej.namaGred} &middot; {booking.jumlahBahagian} bahagian &middot; RM{' '}
+              {booking.pakej.namaGred} &middot; {labelTempahan(booking.jenisTempahan, booking.jumlahBahagian)} &middot; RM{' '}
               {Number(booking.jumlahHarga).toLocaleString('ms-MY')}
             </p>
           </div>

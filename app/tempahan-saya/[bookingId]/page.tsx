@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBooking } from '@/app/actions/booking';
+import { labelTempahan } from '@/lib/harga';
 
 const STATUS_LABEL: Record<string, string> = {
   DITERIMA: 'Diterima',
@@ -45,7 +46,7 @@ export default async function TempahanDetailPage({
 
         <h1 className="font-display text-2xl font-extrabold text-on-surface">{booking.noTempahan}</h1>
         <p className="mt-1 text-sm text-on-surface-variant">
-          {booking.pakej.namaGred} &middot; {booking.jumlahBahagian} bahagian
+          {booking.pakej.namaGred} &middot; {labelTempahan(booking.jenisTempahan, booking.jumlahBahagian)}
         </p>
 
         <div className="mt-5 flex items-baseline justify-between rounded-xl bg-surface-container-low p-4">
