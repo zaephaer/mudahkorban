@@ -9,52 +9,14 @@ import { HomeFaq } from '@/components/home-faq';
 import { HomeConsultationForm } from '@/components/home-consultation-form';
 import { WorkflowStepsSection } from '@/components/workflow-steps-section';
 import { ContactCards } from '@/components/contact-cards';
+import { GredGambar } from '@/components/gred-gambar';
+import { DISCLAIMER_GAMBAR, GRED_LIST } from '@/lib/gred';
+import { formatRM } from '@/lib/harga';
 
-// Hero, pakej and gallery photos are the same placeholder stock photos the
+// Hero and gallery photos are the same placeholder stock photos the
 // AI Studio prototype uses — swap for real PIJV photography before launch.
 const FARM_IMAGE =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuAhhsHHyehmp5c-hxDtbEmJODXQW7F2Ks9ir8piJVkJH2kV2njmh89ray_9sfAfz-b81ia3WkZmZ7NM7Zfif995NtMH41p7Uw_WPsojixhNYKfoHZgQ2kwL9uT7HKYXAosVwGZdBiO0a_0qmQISXKu5fJwumfzN1DLKyAEmDihKuFWucP5dpD10h7l8jcgLrENX51cJv-AAUu3Cc_3GbXNSfKc5IYmHHua93nY7obwIsvQOTgpR2RLw';
-
-// Grades, per-ekor and per-bahagian prices follow the PIJV flyer (Korban 2027 / 1448H).
-// Premium has no photo yet — it reuses the Super A image until one is supplied.
-const PAKEJ_GRED = [
-  {
-    slug: 'b',
-    label: 'Gred B',
-    hargaEkor: 'RM 5,655',
-    harga: 'RM 891',
-    popular: false,
-    gambar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBWnp70B4AS-y849hA5zVC0g0M09ngJndaQJBvHRDoLDU5eLDjYOQfDtCeG_1rDYRdWni6qku9RtVE8aQb0IcSLR6GPVVBmie2JOjargGldgThgVGBTWNgzBxVAvAy7Cw2tklcsjV2GPb26DPJJ9SBsd0y6oUw2je--BY0Gk7NRWIs-0lTN7BvBmguP-lSTDUWRARrnxQr9SLekFjY4NBJ9oIM1BBv0WqPjtIFOxDgbMqfntpJjcR',
-  },
-  {
-    slug: 'a',
-    label: 'Gred A',
-    hargaEkor: 'RM 6,232',
-    harga: 'RM 973',
-    popular: true,
-    gambar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBpCdK4F0Sf_McYZyJFe0mI3dQQ4lNxKvi2MHK7UIElSBDZOKP67FT8Ef05Gvcy2KPFxYDI7olroNKkdHe3stWULtaS-tvzQojhbLN8CqxtFJO3cissntYx8BuxzJbmb2g_ysN8RuE4afFgul6qrU32Oj7FT3xV6rRGReyMl79u4rQ9YYTWT5jz1vL1dhhSotmqopOdELlt_3x_Y1D4klEDTjD8Z-S79ZkL2gT3GdnJSIR310NcZsEb',
-  },
-  {
-    slug: 'super-a',
-    label: 'Super A',
-    hargaEkor: 'RM 7,818',
-    harga: 'RM 1,200',
-    popular: false,
-    gambar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAbmi-LhnnbYfFTlBXc5TdrNWZStzlRfbTqA6zrRLTvNZS3aXB65H1x5n7FtwE2dNzJWksNlPTozvdEG_zeWJdjwlz5k7eqoMSku_RgbN224OC6B4zBy1vU_SE14ASnaxpk_LMk20HGu5FWeu_fnMZdn__N2tSWDOo-048_6O_sdlpBnQrjt-BCpQQTdeAiybKvL1dEkJm5ip0RyP9exrE_M2smge2sDCnDVz2ZN77iq8GAU_IiABBK',
-  },
-  {
-    slug: 'premium',
-    label: 'Premium',
-    hargaEkor: 'RM 8,848',
-    harga: 'RM 1,349',
-    popular: false,
-    gambar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAbmi-LhnnbYfFTlBXc5TdrNWZStzlRfbTqA6zrRLTvNZS3aXB65H1x5n7FtwE2dNzJWksNlPTozvdEG_zeWJdjwlz5k7eqoMSku_RgbN224OC6B4zBy1vU_SE14ASnaxpk_LMk20HGu5FWeu_fnMZdn__N2tSWDOo-048_6O_sdlpBnQrjt-BCpQQTdeAiybKvL1dEkJm5ip0RyP9exrE_M2smge2sDCnDVz2ZN77iq8GAU_IiABBK',
-  },
-];
 
 const GALERI = [
   {
@@ -137,7 +99,7 @@ export default function HomePage() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                href="/pakej-korban"
+                href="/katalog"
                 className="flex items-center gap-2 rounded-xl bg-secondary-container px-6 py-3.5 text-sm font-extrabold text-on-secondary-container shadow-lg transition-colors hover:bg-secondary-fixed"
               >
                 <span className="material-symbols-outlined text-lg">sell</span>
@@ -197,7 +159,7 @@ export default function HomePage() {
             </h2>
           </div>
           <Link
-            href="/pakej-korban"
+            href="/katalog"
             className="group flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-container"
           >
             <span>Buka Katalog Lembu Lengkap</span>
@@ -208,30 +170,28 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {PAKEJ_GRED.map((gred) => (
+          {GRED_LIST.map((gred) => (
             <div
               key={gred.slug}
               className={`relative flex flex-col justify-between overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-md ${
-                gred.popular ? 'border-2 border-secondary ring-2 ring-secondary/20 shadow-md' : 'border border-outline-variant/30'
+                gred.slug === 'a' ? 'border-2 border-secondary ring-2 ring-secondary/20 shadow-md' : 'border border-outline-variant/30'
               }`}
             >
-              {gred.popular && (
+              {gred.slug === 'a' && (
                 <div className="absolute right-0 top-0 z-20 rounded-bl-xl bg-secondary px-3 py-1 text-[11px] font-extrabold uppercase text-on-secondary shadow-xs">
                   Paling Popular 1448H
                 </div>
               )}
 
               <div>
-                <div className="relative h-48 overflow-hidden">
-                  <Image
+                <div className="relative">
+                  <GredGambar
                     src={gred.gambar}
-                    alt={gred.label}
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="object-cover"
+                    alt={gred.namaGred}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   />
                   <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-on-primary shadow-xs">
-                    {gred.label}
+                    {gred.namaGred}
                   </span>
                 </div>
               </div>
@@ -239,29 +199,29 @@ export default function HomePage() {
               <div className="p-5">
                 <div className="mb-2 flex items-baseline justify-between px-1">
                   <span className="text-xs font-semibold text-on-surface-variant">Harga 1 Ekor:</span>
-                  <span className="font-display text-base font-bold whitespace-nowrap text-on-surface">{gred.hargaEkor}</span>
+                  <span className="font-display text-base font-bold whitespace-nowrap text-on-surface">{formatRM(gred.hargaEkor)}</span>
                 </div>
                 <div
                   className={`mb-4 flex flex-col items-start gap-0.5 rounded-xl p-3 ${
-                    gred.popular ? 'border border-secondary/20 bg-secondary-fixed/40' : 'bg-surface-container-low'
+                    gred.slug === 'a' ? 'border border-secondary/20 bg-secondary-fixed/40' : 'bg-surface-container-low'
                   }`}
                 >
                   <span className="text-xs font-semibold text-on-surface-variant">Harga 1 Bahagian:</span>
-                  <span className={`font-display text-xl font-extrabold whitespace-nowrap ${gred.popular ? 'text-secondary' : 'text-primary'}`}>
-                    {gred.harga}
+                  <span className={`font-display text-xl font-extrabold whitespace-nowrap ${gred.slug === 'a' ? 'text-secondary' : 'text-primary'}`}>
+                    {formatRM(gred.hargaBahagian)}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href={`/pakej-korban?gred=${gred.slug}`}
+                    href={`/katalog?gred=${gred.slug}&jenis=seekor#tempah`}
                     className="w-full rounded-lg border border-outline-variant/30 bg-surface-container px-2 py-2.5 text-center text-xs font-bold text-primary hover:bg-surface-container-high"
                   >
-                    Pilih Lembu Tag
+                    Tempah Seekor
                   </Link>
                   <Link
-                    href={`/pakej-korban?gred=${gred.slug}`}
+                    href={`/katalog?gred=${gred.slug}&jenis=bahagian#tempah`}
                     className={`w-full rounded-lg px-2 py-2.5 text-center text-xs font-bold shadow-xs ${
-                      gred.popular
+                      gred.slug === 'a'
                         ? 'bg-secondary text-on-secondary hover:bg-secondary/90'
                         : 'bg-primary text-on-primary hover:bg-primary-container'
                     }`}
@@ -280,10 +240,10 @@ export default function HomePage() {
               <span className="material-symbols-outlined text-2xl">apartment</span>
             </div>
             <div>
-              <h4 className="text-sm font-bold text-on-surface">Pakej Korban Korporat &amp; 1 Ekor Lembu Penuh</h4>
+              <h4 className="text-sm font-bold text-on-surface">Pakej Korporat &amp; Tempahan Lebih Seekor</h4>
               <p className="mt-0.5 text-xs text-on-surface-variant">
-                Ingin menempah 7 bahagian (1 ekor lembu penuh) bagi kariah surau atau CSR syarikat?
-                Dapatkan sebut harga rasmi.
+                Ingin menempah beberapa ekor lembu bagi kariah surau atau CSR syarikat? Dapatkan sebut harga
+                rasmi.
               </p>
             </div>
           </div>
@@ -370,6 +330,7 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+        <p className="text-center text-[11px] leading-snug text-on-surface-variant">{DISCLAIMER_GAMBAR}</p>
 
         <HomeFaq />
       </section>
