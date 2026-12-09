@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseStokEkor, ringkasanStok, type SlotStok } from "./stok.ts";
+import { parseStokEkor, ringkasanStok, stokAwam, type SlotStok } from "./stok.ts";
 
 const s = (terjual: number, status: SlotStok["status"] = "DIBUKA"): SlotStok => ({
   bahagianTerjual: terjual,
@@ -49,4 +49,25 @@ test("parseStokEkor", () => {
   assert.deepEqual(parseStokEkor("12", 5), { ok: true, value: 12 });
   assert.deepEqual(parseStokEkor("5", 5), { ok: true, value: 5 });
   for (const bad of ["4", "abc", "-1", "1.5", "10001", "1e3"]) assert.equal(parseStokEkor(bad, 5).ok, false, bad);
+});
+
+test("stokAwam keeps statuses but hides exact counts", () => {
+  const awam = stokAwam(ringkasanStok(3, 2, [s(7, "PENUH"), s(3)]));
+  assert.deepEqual(awam, {
+    statusBahagian: "MASIH_TERSEDIA",
+    statusSeekor: "MASIH_TERSEDIA",
+    lembuSeparaDitempah: { terjual: 3, maksimum: 7 },
+    maxBahagian: 6,
+  });
+  assert.equal("bahagianTersedia" in awam, false);
+  assert.equal("seekorTersedia" in awam, false);
+});
+
+test("stokAwam caps maxBahagian by remaining stock", () => {
+  assert.equal(stokAwam(ringkasanStok(2, 2, [s(7, "PENUH"), s(5)])).maxBahagian, 2);
+  assert.equal(stokAwam(ringkasanStok(1, 1, [s(7, "PENUH")])).maxBahagian, 0);
+});
+
+test("stokAwam with unlimited stock allows the per-booking maximum", () => {
+  assert.equal(stokAwam(ringkasanStok(null, 3, [s(3)])).maxBahagian, 6);
 });

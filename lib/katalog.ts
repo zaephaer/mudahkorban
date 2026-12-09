@@ -3,7 +3,7 @@
 // in lib/stok.ts and are tested there.
 import { prisma } from "@/lib/prisma";
 import { gredByNama, type Gred } from "@/lib/gred";
-import { ringkasanStok, type RingkasanStok } from "@/lib/stok";
+import { ringkasanStok, stokAwam, type StokAwam } from "@/lib/stok";
 
 export interface KatalogGred {
   pakejId: string;
@@ -14,7 +14,8 @@ export interface KatalogGred {
   beratMinKg: number | null;
   beratMaxKg: number | null;
   gambar: string;
-  stok: RingkasanStok;
+  // Reduced shape only: this object is serialized to the client component (D7).
+  stok: StokAwam;
 }
 
 // Active pakej for the program year, cheapest first. Prices and weights come from the DB
@@ -42,7 +43,7 @@ export async function getKatalog(tahunProgram: string): Promise<KatalogGred[]> {
       beratMinKg: pakej.beratMinKg,
       beratMaxKg: pakej.beratMaxKg,
       gambar: gred.gambar,
-      stok: ringkasanStok(pakej.stokEkor, pakej.bilanganTernakan, pakej.ternakan),
+      stok: stokAwam(ringkasanStok(pakej.stokEkor, pakej.bilanganTernakan, pakej.ternakan)),
     });
   }
   return katalog;

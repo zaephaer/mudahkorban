@@ -103,7 +103,7 @@ export default function HomePage() {
                 className="flex items-center gap-2 rounded-xl bg-secondary-container px-6 py-3.5 text-sm font-extrabold text-on-secondary-container shadow-lg transition-colors hover:bg-secondary-fixed"
               >
                 <span className="material-symbols-outlined text-lg">sell</span>
-                Lihat Katalog Lembu Bertag
+                Lihat Katalog &amp; Tempah
               </Link>
               <a
                 href="#pakej"
@@ -248,7 +248,7 @@ export default function HomePage() {
             </div>
           </div>
           <a
-            href="https://wa.me/60196362640?text=Saya%20berminat%20dengan%20Pakej%201%20Ekor%20Penuh%20Korporat"
+            href="https://wa.me/60196362640?text=Saya%20berminat%20dengan%20Pakej%20Korporat%20lebih%20seekor%20lembu"
             target="_blank"
             rel="noreferrer"
             className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"

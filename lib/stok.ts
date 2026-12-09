@@ -1,5 +1,5 @@
 // Per-grade stock rules and admin stock input parsing. Pure: no Prisma, no "@/" alias.
-import { BAHAGIAN_SEEKOR } from "./harga.ts";
+import { BAHAGIAN_SEEKOR, MAX_BAHAGIAN_TEMPAHAN } from "./harga.ts";
 
 export interface SlotStok {
   bahagianTerjual: number;
@@ -67,6 +67,24 @@ export function ringkasanStok(
     statusBahagian: statusDaripadaBilangan(bahagianTersedia),
     statusSeekor: statusDaripadaBilangan(seekorTersedia),
     lembuSeparaDitempah: separa,
+  };
+}
+
+// What the public catalogue may send to the browser (D7): statuses and the per-booking limit,
+// never the exact number of bahagian or lembu left. Counts stay server-side.
+export interface StokAwam {
+  statusBahagian: StatusStok;
+  statusSeekor: StatusStok;
+  lembuSeparaDitempah: { terjual: number; maksimum: number } | null;
+  maxBahagian: number;
+}
+
+export function stokAwam(r: RingkasanStok): StokAwam {
+  return {
+    statusBahagian: r.statusBahagian,
+    statusSeekor: r.statusSeekor,
+    lembuSeparaDitempah: r.lembuSeparaDitempah,
+    maxBahagian: Math.min(MAX_BAHAGIAN_TEMPAHAN, r.bahagianTersedia ?? MAX_BAHAGIAN_TEMPAHAN),
   };
 }
 

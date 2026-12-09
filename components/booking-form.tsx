@@ -42,7 +42,7 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
   const [isSwitching, startSwitch] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const maxBahagian = Math.min(MAX_BAHAGIAN_TEMPAHAN, gred.stok.bahagianTersedia ?? Infinity);
+  const maxBahagian = gred.stok.maxBahagian;
   const [bahagianDipilih, setBahagianDipilih] = useState(1);
   const [pilihanAgihan, setPilihanAgihan] = useState<PilihanAgihan>(AGIHAN_OPTIONS[0].value);
   const [peserta, setPeserta] = useState<Peserta[]>([{ namaPeserta: '', untukSiapa: '' }]);
@@ -51,6 +51,9 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
   // Clamped again at render: a router.refresh() after STOK_HABIS can lower maxBahagian.
   const jumlahBahagian = isSeekor ? BAHAGIAN_SEEKOR : Math.min(bahagianDipilih, maxBahagian);
   const maxPeserta = Math.min(MAX_PESERTA, jumlahBahagian);
+  // Trimmed at render for the same reason, so the rows shown and submitted never exceed the
+  // "Maksimum x peserta" line. State keeps any extra rows only until the next edit.
+  const pesertaAktif = peserta.slice(0, maxPeserta);
   const jumlahHarga = kiraJumlahHarga(jenis, gred.hargaBahagian, gred.hargaEkor, jumlahBahagian);
   const tersedia = jenisTersedia(gred, jenis);
   const seekorTersedia = jenisTersedia(gred, 'SEEKOR');
@@ -71,12 +74,12 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
   }
 
   function updatePeserta(index: number, field: keyof Peserta, value: string) {
-    setPeserta((prev) => prev.map((p, i) => (i === index ? { ...p, [field]: value } : p)));
+    setPeserta((prev) => prev.slice(0, maxPeserta).map((p, i) => (i === index ? { ...p, [field]: value } : p)));
   }
 
   function submit() {
     setError(null);
-    if (peserta.some((p) => !p.namaPeserta.trim())) {
+    if (pesertaAktif.some((p) => !p.namaPeserta.trim())) {
       setError('Sila lengkapkan nama setiap peserta.');
       return;
     }
@@ -87,7 +90,7 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
         jenisTempahan: jenis,
         jumlahBahagian,
         pilihanAgihan,
-        peserta: peserta.map((p) => ({ namaPeserta: p.namaPeserta, untukSiapa: p.untukSiapa || undefined })),
+        peserta: pesertaAktif.map((p) => ({ namaPeserta: p.namaPeserta, untukSiapa: p.untukSiapa || undefined })),
       });
 
       if (!bookingResult.ok) {
@@ -229,7 +232,7 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
               Maksimum {maxPeserta} peserta bagi {jumlahBahagian} bahagian.
             </p>
             <div className="space-y-3">
-              {peserta.map((p, i) => (
+              {pesertaAktif.map((p, i) => (
                 <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
                     <label htmlFor={`${ids}-nama-${i}`} className="mb-1 block text-xs font-semibold text-on-surface">
@@ -266,8 +269,8 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
             <div className="mt-3 flex flex-wrap gap-4 text-xs font-bold">
               <button
                 type="button"
-                onClick={() => setPeserta((prev) => [...prev, { namaPeserta: '', untukSiapa: '' }])}
-                disabled={peserta.length >= maxPeserta || isPending}
+                onClick={() => setPeserta((prev) => [...prev.slice(0, maxPeserta), { namaPeserta: '', untukSiapa: '' }])}
+                disabled={pesertaAktif.length >= maxPeserta || isPending}
                 className="inline-flex items-center gap-1 text-primary hover:underline disabled:cursor-not-allowed disabled:text-on-surface-variant/50 disabled:no-underline"
               >
                 <span className="material-symbols-outlined text-base" aria-hidden="true">
@@ -275,10 +278,10 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
                 </span>
                 Tambah Peserta
               </button>
-              {peserta.length > 1 && (
+              {pesertaAktif.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => setPeserta((prev) => prev.slice(0, -1))}
+                  onClick={() => setPeserta((prev) => prev.slice(0, Math.min(prev.length, maxPeserta) - 1))}
                   disabled={isPending}
                   className="text-on-surface-variant hover:underline"
                 >

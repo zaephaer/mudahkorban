@@ -171,7 +171,7 @@ export function KatalogTempahan({
                 Anda perlu log masuk untuk membuat tempahan. Pilihan gred dan jenis anda akan dikekalkan.
               </p>
               <Link
-                href={`/log-masuk?callbackUrl=${encodeURIComponent(hrefKatalog(dipilih.slug, tapisan.jenis))}`}
+                href={`/log-masuk?callbackUrl=${encodeURIComponent(`${hrefKatalog(dipilih.slug, tapisan.jenis)}#tempah`)}`}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"
               >
                 <span className="material-symbols-outlined text-base" aria-hidden="true">
