@@ -35,13 +35,6 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
     return { ok: false, error: { code: "PAKEJ_NOT_FOUND", message: "Pakej tidak dijumpai." } };
   }
 
-  if (input.jenisTempahan === "SEEKOR" && pakej.hargaEkor === null) {
-    return {
-      ok: false,
-      error: { code: "SEEKOR_TIDAK_DITAWARKAN", message: "Tempahan seekor tidak ditawarkan bagi gred ini." },
-    };
-  }
-
   const jumlahHarga = kiraJumlahHarga(
     input.jenisTempahan,
     Number(pakej.harga),
@@ -49,7 +42,7 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
     input.jumlahBahagian,
   );
   if (jumlahHarga === null) {
-    // Unreachable after the hargaEkor check above; kept so the type narrows to number.
+    // Only a Seekor booking on a grade without hargaEkor prices to null.
     return {
       ok: false,
       error: { code: "SEEKOR_TIDAK_DITAWARKAN", message: "Tempahan seekor tidak ditawarkan bagi gred ini." },
@@ -112,7 +105,9 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
         error: {
           code: "STOK_HABIS",
           message:
-            "Maaf, stok tidak mencukupi untuk pilihan ini. Sila kurangkan bilangan bahagian atau pilih gred lain.",
+            input.jenisTempahan === "SEEKOR"
+              ? "Maaf, tiada lembu seekor yang masih tersedia bagi gred ini. Sila pilih gred lain."
+              : "Maaf, stok tidak mencukupi untuk pilihan ini. Sila kurangkan bilangan bahagian atau pilih gred lain.",
         },
       };
     }
@@ -132,41 +127,44 @@ class StokHabisError extends Error {}
 
 const MAX_CAS_RETRIES = 10;
 
-// Opens a new lembu (Ternakan) for this pakej, counting it against stokEkor.
+// Opens a new lembu (Ternakan) for this pakej, counting it against stokEkor. One attempt:
+// returns null when it loses the compare-and-set, so the CALLER re-scans for a slot with room
+// (a concurrent booking may just have opened a lembu we should fill instead, D6) before
+// trying to open again. Throws StokHabisError when stock is used up.
 // The stock check and the compare-and-set use the SAME read of bilanganTernakan: the CAS
 // only matches if no other transaction has opened a lembu since our read, so two concurrent
 // bookings cannot both open the last lembu. Under READ COMMITTED a concurrent writer's
 // uncommitted increment blocks our UPDATE until it commits; Postgres then re-checks the
-// WHERE against the new value, matches 0 rows, and we re-read and re-check stock.
+// WHERE against the new value and matches 0 rows. Because our UPDATE only returns after the
+// other transaction committed, the caller's next scan (a new statement, so a new snapshot)
+// sees the lembu it opened.
 // The CAS also matches the stokEkor we read, guarding the other direction: admin's
 // setStokPakej CASes on bilanganTernakan, so if it lowers stock after our check, our update
-// matches 0 rows and we re-check against the new stock instead of opening one too many.
-async function bukaLembu(tx: Prisma.TransactionClient, pakejId: string): Promise<Ternakan> {
-  for (let attempt = 0; attempt <= MAX_CAS_RETRIES; attempt++) {
-    const pakej = await tx.pakej.findUniqueOrThrow({
-      where: { id: pakejId },
-      select: { stokEkor: true, bilanganTernakan: true },
-    });
-    const n = pakej.bilanganTernakan;
-    if (pakej.stokEkor !== null && n >= pakej.stokEkor) {
-      throw new StokHabisError();
-    }
-
-    const claimed = await tx.pakej.updateMany({
-      where: { id: pakejId, bilanganTernakan: n, stokEkor: pakej.stokEkor },
-      data: { bilanganTernakan: { increment: 1 } },
-    });
-    if (claimed.count === 1) {
-      return tx.ternakan.create({ data: { pakejId, status: "DIBUKA" } });
-    }
+// matches 0 rows and the next attempt re-checks against the new stock.
+async function bukaLembu(tx: Prisma.TransactionClient, pakejId: string): Promise<Ternakan | null> {
+  const pakej = await tx.pakej.findUniqueOrThrow({
+    where: { id: pakejId },
+    select: { stokEkor: true, bilanganTernakan: true },
+  });
+  const n = pakej.bilanganTernakan;
+  if (pakej.stokEkor !== null && n >= pakej.stokEkor) {
+    throw new StokHabisError();
   }
-  throw new Error("Gagal membuka lembu baharu — sila cuba lagi.");
+
+  const claimed = await tx.pakej.updateMany({
+    where: { id: pakejId, bilanganTernakan: n, stokEkor: pakej.stokEkor },
+    data: { bilanganTernakan: { increment: 1 } },
+  });
+  if (claimed.count !== 1) return null;
+  return tx.ternakan.create({ data: { pakejId, status: "DIBUKA" } });
 }
 
 // Seekor = one whole lembu. Prefers an already-opened lembu with nothing sold (e.g. freed by
 // a cancellation) so it does not consume stock; otherwise opens a new one via bukaLembu.
 // The claim is a CAS on bahagianTerjual = 0, so a concurrent Bahagian or Seekor booking that
-// touched the slot first makes ours match 0 rows and we look again.
+// touched the slot first makes ours match 0 rows and we look again. A lost bukaLembu CAS also
+// sends us back to the scan. Both count against the same bounded retries; when they run out
+// the booking fails (and rolls back) rather than opening a lembu without a fresh scan.
 async function allocateSeekor(tx: Prisma.TransactionClient, pakejId: string, bookingId: string) {
   let ternakanId: string | null = null;
 
@@ -176,23 +174,29 @@ async function allocateSeekor(tx: Prisma.TransactionClient, pakejId: string, boo
       orderBy: { createdAt: "asc" },
       select: { id: true },
     });
-    if (!slot) break;
 
-    const claimed = await tx.ternakan.updateMany({
-      where: { id: slot.id, status: "DIBUKA", bahagianTerjual: 0 },
-      data: { bahagianTerjual: BAHAGIAN_SEEKOR, status: "PENUH" },
-    });
-    if (claimed.count === 1) ternakanId = slot.id;
+    if (slot) {
+      const claimed = await tx.ternakan.updateMany({
+        where: { id: slot.id, status: "DIBUKA", bahagianTerjual: 0 },
+        data: { bahagianTerjual: BAHAGIAN_SEEKOR, status: "PENUH" },
+      });
+      if (claimed.count === 1) ternakanId = slot.id;
+      continue;
+    }
+
+    const baru = await bukaLembu(tx, pakejId);
+    if (baru) {
+      // The new row is invisible to other transactions until we commit, so no CAS is needed.
+      await tx.ternakan.update({
+        where: { id: baru.id },
+        data: { bahagianTerjual: BAHAGIAN_SEEKOR, status: "PENUH" },
+      });
+      ternakanId = baru.id;
+    }
   }
 
   if (ternakanId === null) {
-    // The new row is invisible to other transactions until we commit, so no CAS is needed.
-    const baru = await bukaLembu(tx, pakejId);
-    await tx.ternakan.update({
-      where: { id: baru.id },
-      data: { bahagianTerjual: BAHAGIAN_SEEKOR, status: "PENUH" },
-    });
-    ternakanId = baru.id;
+    throw new Error("Gagal memperuntukkan lembu seekor — sila cuba lagi.");
   }
 
   await tx.peruntukanBahagian.create({
@@ -203,10 +207,11 @@ async function allocateSeekor(tx: Prisma.TransactionClient, pakejId: string, boo
 // Fills open Ternakan slots for this pakej first, opening new ones on overflow —
 // per the schema's WBS 1.2 assumption (Q3). Partly booked lembu are filled first (most sold,
 // then oldest) so untouched lembu stay free for Seekor bookings (D6). New lembu are opened
-// through bukaLembu, so stokEkor is enforced.
+// through bukaLembu, so stokEkor is enforced; if bukaLembu loses its CAS we scan again, since
+// the winner's new lembu may have room for us.
 // Capacity is claimed with a compare-and-set on bahagianTerjual: if a concurrent booking
 // changed the slot after we read it, the update matches 0 rows and we re-read instead of
-// over-selling.
+// over-selling. Lost slot claims and lost bukaLembu claims share one bounded retry budget.
 async function allocateBahagian(
   tx: Prisma.TransactionClient,
   pakejId: string,
@@ -216,6 +221,12 @@ async function allocateBahagian(
   let baki = bahagianDiperlukan;
   let retries = 0;
 
+  function cubaLagi() {
+    if (++retries > MAX_CAS_RETRIES) {
+      throw new Error("Gagal memperuntukkan bahagian — sila cuba lagi.");
+    }
+  }
+
   while (baki > 0) {
     let slot = await tx.ternakan.findFirst({
       where: { pakejId, status: "DIBUKA", bahagianTerjual: { lt: BAHAGIAN_SEEKOR } },
@@ -224,6 +235,10 @@ async function allocateBahagian(
 
     if (!slot) {
       slot = await bukaLembu(tx, pakejId);
+      if (!slot) {
+        cubaLagi();
+        continue;
+      }
     }
 
     const ambil = Math.min(slot.bahagianMaksimum - slot.bahagianTerjual, baki);
@@ -239,9 +254,7 @@ async function allocateBahagian(
       data: { bahagianTerjual: { increment: ambil } },
     });
     if (claimed.count === 0) {
-      if (++retries > MAX_CAS_RETRIES) {
-        throw new Error("Gagal memperuntukkan bahagian — sila cuba lagi.");
-      }
+      cubaLagi();
       continue;
     }
 
@@ -264,7 +277,8 @@ export async function getBooking(bookingId: string) {
 
   const booking = await prisma.booking.findFirst({
     where: { id: bookingId, userId: session.user.id },
-    include: { pakej: true, peserta: true, payments: true },
+    // Only what the customer pages show: the pakej row also holds stock counts (D7).
+    include: { pakej: { select: { namaGred: true } }, peserta: true, payments: true },
   });
   if (!booking) {
     return { ok: false, error: { code: "NOT_FOUND", message: "Tempahan tidak dijumpai." } } as const;
@@ -278,7 +292,7 @@ export async function listMyBookings() {
 
   const bookings = await prisma.booking.findMany({
     where: { userId: session.user.id },
-    include: { pakej: true },
+    include: { pakej: { select: { namaGred: true } } },
     orderBy: { createdAt: "desc" },
   });
   return { ok: true, data: bookings } as const;
