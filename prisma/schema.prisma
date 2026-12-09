@@ -59,6 +59,9 @@ model Pakej {
   beratMinKg           Int?
   beratMaxKg           Int?
   harga                Decimal  @db.Decimal(10, 2) // ASSUMPTION (Q7): mockup prices used as seed data, confirm before go-live
+  hargaEkor            Decimal? @db.Decimal(10, 2) // D2: official price for a whole animal (Seekor); null = Seekor not offered
+  stokEkor             Int? // D5: max lembu sellable for this grade; null = no limit set
+  bilanganTernakan     Int      @default(0) // D5: lembu opened so far for this grade (counts against stokEkor)
   ansuranBulanan       Decimal? @db.Decimal(10, 2)
   bilanganBulanAnsuran Int      @default(10)
   aktif                Boolean  @default(true)
@@ -121,6 +124,11 @@ enum StatusTempahan {
 // ----------------------------------------------------------------------------
 // Booking (Korban Barakah tempahan)
 // ----------------------------------------------------------------------------
+enum JenisTempahan {
+  BAHAGIAN // 1-7 bahagian of a shared lembu
+  SEEKOR // a whole animal (7 bahagian) at hargaEkor
+}
+
 model Booking {
   id             String         @id @default(cuid())
   noTempahan     String         @unique // ASSUMPTION (Q16): prefix "KB" + year + running number, e.g. KB2026-000123
@@ -131,6 +139,7 @@ model Booking {
   tahunProgram   String
   jumlahBahagian Int
   jumlahHarga    Decimal        @db.Decimal(10, 2)
+  jenisTempahan  JenisTempahan  @default(BAHAGIAN) // D2: BAHAGIAN or SEEKOR booking
   pilihanAgihan  String // ASSUMPTION (Q17): one of the 4 booking-form options; ASSUMPTION (Q18): applies to the whole booking, not per participant
   status         StatusTempahan @default(DITERIMA)
   catatan        String?
