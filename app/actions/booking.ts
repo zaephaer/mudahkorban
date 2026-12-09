@@ -2,8 +2,9 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import type { Prisma } from "@prisma/client";
+import type { Prisma, Ternakan } from "@prisma/client";
 import { parseBookingInput, type BookingInput } from "@/lib/booking-input";
+import { BAHAGIAN_SEEKOR, kiraJumlahHarga } from "@/lib/harga";
 
 type ActionResult<T> =
   | { ok: true; data: T }
@@ -42,48 +43,90 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
     return { ok: false, error: { code: "PAKEJ_NOT_FOUND", message: "Pakej tidak dijumpai." } };
   }
 
-  const jumlahHarga = Number(pakej.harga) * input.jumlahBahagian;
+  if (input.jenisTempahan === "SEEKOR" && pakej.hargaEkor === null) {
+    return {
+      ok: false,
+      error: { code: "SEEKOR_TIDAK_DITAWARKAN", message: "Tempahan seekor tidak ditawarkan bagi gred ini." },
+    };
+  }
+
+  const jumlahHarga = kiraJumlahHarga(
+    input.jenisTempahan,
+    Number(pakej.harga),
+    pakej.hargaEkor === null ? null : Number(pakej.hargaEkor),
+    input.jumlahBahagian,
+  );
+  if (jumlahHarga === null) {
+    // Unreachable after the hargaEkor check above; kept so the type narrows to number.
+    return {
+      ok: false,
+      error: { code: "SEEKOR_TIDAK_DITAWARKAN", message: "Tempahan seekor tidak ditawarkan bagi gred ini." },
+    };
+  }
   const userId = session.user.id;
 
-  const result = await prisma.$transaction(async (tx) => {
-    const year = new Date().getFullYear();
-    const countThisYear = await tx.booking.count({
-      where: { noTempahan: { startsWith: `KB${year}-` } },
-    });
-    const noTempahan = `KB${year}-${String(countThisYear + 1).padStart(6, "0")}`;
+  let result;
+  try {
+    // Any throw inside the callback (stock exhausted, CAS retries used up, DB error) rolls
+    // back the whole booking: no booking, peserta, allocation or payment row survives.
+    result = await prisma.$transaction(async (tx) => {
+      const year = new Date().getFullYear();
+      const countThisYear = await tx.booking.count({
+        where: { noTempahan: { startsWith: `KB${year}-` } },
+      });
+      const noTempahan = `KB${year}-${String(countThisYear + 1).padStart(6, "0")}`;
 
-    const booking = await tx.booking.create({
-      data: {
-        noTempahan,
-        userId,
-        pakejId: pakej.id,
-        tahunProgram: pakej.tahunProgram,
-        jumlahBahagian: input.jumlahBahagian,
-        jumlahHarga,
-        pilihanAgihan: input.pilihanAgihan,
-        peserta: {
-          create: input.peserta.map((p) => ({
-            namaPeserta: p.namaPeserta,
-            untukSiapa: p.untukSiapa,
-            niatKorban: p.niatKorban,
-          })),
+      const booking = await tx.booking.create({
+        data: {
+          noTempahan,
+          userId,
+          pakejId: pakej.id,
+          tahunProgram: pakej.tahunProgram,
+          jenisTempahan: input.jenisTempahan,
+          jumlahBahagian: input.jumlahBahagian,
+          jumlahHarga,
+          pilihanAgihan: input.pilihanAgihan,
+          peserta: {
+            create: input.peserta.map((p) => ({
+              namaPeserta: p.namaPeserta,
+              untukSiapa: p.untukSiapa,
+              niatKorban: p.niatKorban,
+            })),
+          },
         },
-      },
+      });
+
+      if (input.jenisTempahan === "SEEKOR") {
+        await allocateSeekor(tx, pakej.id, booking.id);
+      } else {
+        await allocateBahagian(tx, pakej.id, booking.id, input.jumlahBahagian);
+      }
+
+      await tx.payment.create({
+        data: {
+          bookingId: booking.id,
+          kaedahBayaran: "FPX",
+          jumlah: jumlahHarga,
+          status: "PENDING",
+        },
+      });
+
+      return booking;
     });
-
-    await allocateBahagian(tx, pakej.id, booking.id, input.jumlahBahagian);
-
-    await tx.payment.create({
-      data: {
-        bookingId: booking.id,
-        kaedahBayaran: "FPX",
-        jumlah: jumlahHarga,
-        status: "PENDING",
-      },
-    });
-
-    return booking;
-  });
+  } catch (err) {
+    if (err instanceof StokHabisError) {
+      return {
+        ok: false,
+        error: {
+          code: "STOK_HABIS",
+          message:
+            "Maaf, stok tidak mencukupi untuk pilihan ini. Sila kurangkan bilangan bahagian atau pilih gred lain.",
+        },
+      };
+    }
+    console.error("[createBooking]", err);
+    return { ok: false, error: { code: "SERVER_ERROR", message: "Ralat pelayan. Sila cuba lagi." } };
+  }
 
   return {
     ok: true,
@@ -91,8 +134,81 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
   };
 }
 
+// Thrown inside the booking transaction when the grade's stokEkor would be exceeded.
+// Not exported (every export of a "use server" file is a public endpoint).
+class StokHabisError extends Error {}
+
+const MAX_CAS_RETRIES = 10;
+
+// Opens a new lembu (Ternakan) for this pakej, counting it against stokEkor.
+// The stock check and the compare-and-set use the SAME read of bilanganTernakan: the CAS
+// only matches if no other transaction has opened a lembu since our read, so two concurrent
+// bookings cannot both open the last lembu. Under READ COMMITTED a concurrent writer's
+// uncommitted increment blocks our UPDATE until it commits; Postgres then re-checks the
+// WHERE against the new value, matches 0 rows, and we re-read and re-check stock.
+async function bukaLembu(tx: Prisma.TransactionClient, pakejId: string): Promise<Ternakan> {
+  for (let attempt = 0; attempt <= MAX_CAS_RETRIES; attempt++) {
+    const pakej = await tx.pakej.findUniqueOrThrow({
+      where: { id: pakejId },
+      select: { stokEkor: true, bilanganTernakan: true },
+    });
+    const n = pakej.bilanganTernakan;
+    if (pakej.stokEkor !== null && n >= pakej.stokEkor) {
+      throw new StokHabisError();
+    }
+
+    const claimed = await tx.pakej.updateMany({
+      where: { id: pakejId, bilanganTernakan: n },
+      data: { bilanganTernakan: { increment: 1 } },
+    });
+    if (claimed.count === 1) {
+      return tx.ternakan.create({ data: { pakejId, status: "DIBUKA" } });
+    }
+  }
+  throw new Error("Gagal membuka lembu baharu — sila cuba lagi.");
+}
+
+// Seekor = one whole lembu. Prefers an already-opened lembu with nothing sold (e.g. freed by
+// a cancellation) so it does not consume stock; otherwise opens a new one via bukaLembu.
+// The claim is a CAS on bahagianTerjual = 0, so a concurrent Bahagian or Seekor booking that
+// touched the slot first makes ours match 0 rows and we look again.
+async function allocateSeekor(tx: Prisma.TransactionClient, pakejId: string, bookingId: string) {
+  let ternakanId: string | null = null;
+
+  for (let attempt = 0; attempt <= MAX_CAS_RETRIES && ternakanId === null; attempt++) {
+    const slot = await tx.ternakan.findFirst({
+      where: { pakejId, status: "DIBUKA", bahagianTerjual: 0 },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
+    if (!slot) break;
+
+    const claimed = await tx.ternakan.updateMany({
+      where: { id: slot.id, status: "DIBUKA", bahagianTerjual: 0 },
+      data: { bahagianTerjual: BAHAGIAN_SEEKOR, status: "PENUH" },
+    });
+    if (claimed.count === 1) ternakanId = slot.id;
+  }
+
+  if (ternakanId === null) {
+    // The new row is invisible to other transactions until we commit, so no CAS is needed.
+    const baru = await bukaLembu(tx, pakejId);
+    await tx.ternakan.update({
+      where: { id: baru.id },
+      data: { bahagianTerjual: BAHAGIAN_SEEKOR, status: "PENUH" },
+    });
+    ternakanId = baru.id;
+  }
+
+  await tx.peruntukanBahagian.create({
+    data: { bookingId, ternakanId, bilanganBahagian: BAHAGIAN_SEEKOR },
+  });
+}
+
 // Fills open Ternakan slots for this pakej first, opening new ones on overflow —
-// per the schema's WBS 1.2 assumption (Q3).
+// per the schema's WBS 1.2 assumption (Q3). Partly booked lembu are filled first (most sold,
+// then oldest) so untouched lembu stay free for Seekor bookings (D6). New lembu are opened
+// through bukaLembu, so stokEkor is enforced.
 // Capacity is claimed with a compare-and-set on bahagianTerjual: if a concurrent booking
 // changed the slot after we read it, the update matches 0 rows and we re-read instead of
 // over-selling.
@@ -107,14 +223,12 @@ async function allocateBahagian(
 
   while (baki > 0) {
     let slot = await tx.ternakan.findFirst({
-      where: { pakejId, status: "DIBUKA" },
-      orderBy: { createdAt: "asc" },
+      where: { pakejId, status: "DIBUKA", bahagianTerjual: { lt: BAHAGIAN_SEEKOR } },
+      orderBy: [{ bahagianTerjual: "desc" }, { createdAt: "asc" }],
     });
 
     if (!slot) {
-      slot = await tx.ternakan.create({
-        data: { pakejId, status: "DIBUKA" },
-      });
+      slot = await bukaLembu(tx, pakejId);
     }
 
     const ambil = Math.min(slot.bahagianMaksimum - slot.bahagianTerjual, baki);
@@ -130,7 +244,7 @@ async function allocateBahagian(
       data: { bahagianTerjual: { increment: ambil } },
     });
     if (claimed.count === 0) {
-      if (++retries > 10) {
+      if (++retries > MAX_CAS_RETRIES) {
         throw new Error("Gagal memperuntukkan bahagian — sila cuba lagi.");
       }
       continue;
