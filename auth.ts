@@ -33,7 +33,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: {},
       },
       async authorize(credentials) {
-        const email = credentials?.email as string | undefined;
+        // Registration stores emails trimmed and lowercased, so normalise the same way here.
+        const email = (credentials?.email as string | undefined)?.trim().toLowerCase();
         const password = credentials?.password as string | undefined;
         if (!email || !password) return null;
 
