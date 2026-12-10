@@ -107,7 +107,9 @@ pnpm admin:promote <email>            # make a registered user ADMIN (they must 
 - Most form labels are not linked to inputs (`htmlFor`/`id`). The lead form is fixed.
 - No login rate limiting, no security headers, no `not-found`/`error`/`loading` pages.
 - Grade photos are placeholders pending real ones from PIJV.
-- Migration `20261209000000_katalog_stok_seekor` was generated offline and has not yet been applied or tested against a DB.
+- **Local dev uses the production Neon `main` database** (Azhar's decision, 2026-12-10: no Neon
+  branches, no separate dev DB). Anything done on localhost, test bookings included, writes live
+  data. Migration `20261209000000_katalog_stok_seekor` and the seed were applied to it on 2026-12-10.
 - The meaning of "Bahagian Telah Ditempah" is an assumption pending client confirmation.
 - Booking numbers use the calendar year (`KB2026-...`) rather than the program year, and
   `count()+1` can collide under concurrent bookings.
