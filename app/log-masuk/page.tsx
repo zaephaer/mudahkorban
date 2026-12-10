@@ -2,6 +2,24 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
 import { signIn } from '@/auth';
+import { prisma } from '@/lib/prisma';
+
+// Only same-site paths are honoured; anything else ("//evil.com", "https://...") is dropped.
+function laluanSelamat(url: string | undefined): string | null {
+  return url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/\\') ? url : null;
+}
+
+// Where to land after a successful login when no callbackUrl was given:
+// admin -> /admin; customer with at least one booking -> /tempahan-saya; otherwise -> /katalog.
+async function destinasiSelepasLogMasuk(emel: string): Promise<string> {
+  const user = await prisma.user.findUnique({
+    where: { emel },
+    select: { role: true, _count: { select: { bookings: true } } },
+  });
+  if (!user) return '/katalog';
+  if (user.role === 'ADMIN') return '/admin';
+  return user._count.bookings > 0 ? '/tempahan-saya' : '/katalog';
+}
 
 const inputClass =
   'w-full rounded-lg border border-outline-variant/40 bg-surface px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
@@ -15,22 +33,21 @@ export default async function LogMasukPage({
 
   async function login(formData: FormData) {
     'use server';
-    const email = String(formData.get('emel') ?? '');
+    const email = String(formData.get('emel') ?? '').trim().toLowerCase();
     const password = String(formData.get('password') ?? '');
+    const kembaliKe = laluanSelamat(callbackUrl);
     try {
-      await signIn('credentials', {
-        email,
-        password,
-        redirectTo: callbackUrl || '/tempahan-saya',
-      });
+      await signIn('credentials', { email, password, redirect: false });
     } catch (err) {
       if (err instanceof AuthError) {
         const params = new URLSearchParams({ error: '1' });
-        if (callbackUrl) params.set('callbackUrl', callbackUrl);
+        if (kembaliKe) params.set('callbackUrl', kembaliKe);
         redirect(`/log-masuk?${params.toString()}`);
       }
       throw err;
     }
+    // A page that sent the user here (e.g. the katalog booking section) wins over the default.
+    redirect(kembaliKe ?? (await destinasiSelepasLogMasuk(email)));
   }
 
   return (
