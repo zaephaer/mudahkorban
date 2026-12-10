@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Client correspondence and test guides (may contain test passwords); keep local only
+/docs/client/
