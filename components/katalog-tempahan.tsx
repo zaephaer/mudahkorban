@@ -44,9 +44,11 @@ export function KatalogTempahan({
   }
 
   const dipilih = gredList.find((g) => g.slug === tapisan.gred);
-  const hasil = gredList.filter(
-    (g) => (!tapisan.gred || g.slug === tapisan.gred) && jenisTersedia(g, tapisan.jenis),
-  );
+  // Sold-out grades stay listed (greyed out, "Stok Habis") so customers can see them, but are
+  // sorted after the grades still available and cannot be booked.
+  const hasil = gredList
+    .filter((g) => !tapisan.gred || g.slug === tapisan.gred)
+    .sort((a, b) => Number(!jenisTersedia(a, tapisan.jenis)) - Number(!jenisTersedia(b, tapisan.jenis)));
 
   const chipClass = (aktif: boolean) =>
     `rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
@@ -121,14 +123,7 @@ export function KatalogTempahan({
             <span className="material-symbols-outlined text-4xl text-on-surface-variant" aria-hidden="true">
               filter_alt_off
             </span>
-            <p className="text-sm font-semibold text-on-surface">Tiada pilihan tersedia untuk penapisan ini.</p>
-            <button
-              type="button"
-              onClick={() => tukarTapisan({ gred: undefined, jenis: 'BAHAGIAN' })}
-              className="rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"
-            >
-              Set Semula Penapis
-            </button>
+            <p className="text-sm font-semibold text-on-surface">Tiada pakej tersedia buat masa ini.</p>
           </div>
         ) : (
           <ul
@@ -195,15 +190,25 @@ export function KatalogTempahan({
 
 function KadGred({ gred, jenis, dipilih }: { gred: KatalogGred; jenis: Jenis; dipilih: boolean }) {
   const status = jenis === 'SEEKOR' ? gred.stok.statusSeekor : gred.stok.statusBahagian;
-  const separa = jenis === 'BAHAGIAN' ? gred.stok.lembuSeparaDitempah : null;
+  const tersedia = jenisTersedia(gred, jenis);
+  const tidakDitawarkan = jenis === 'SEEKOR' && gred.hargaEkor === null;
+  const separa = tersedia && jenis === 'BAHAGIAN' ? gred.stok.lembuSeparaDitempah : null;
+  const labelStatus = tersedia
+    ? `${JENIS_LABEL[jenis]} ${STATUS_STOK_LABEL[status]}`
+    : tidakDitawarkan
+      ? 'Seekor Tidak Ditawarkan'
+      : STATUS_STOK_LABEL.STOK_HABIS;
 
   return (
     <article
-      className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-md ${
+      aria-disabled={!tersedia || undefined}
+      className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl shadow-sm transition-shadow ${
+        tersedia ? 'bg-surface-container-lowest hover:shadow-md' : 'bg-surface-container-low'
+      } ${
         dipilih ? 'border-2 border-primary ring-2 ring-primary/20 shadow-md' : 'border border-outline-variant/30'
       }`}
     >
-      <div className="relative">
+      <div className={`relative ${tersedia ? '' : 'opacity-60 grayscale'}`}>
         <GredGambar
           src={gred.gambar}
           alt={`Lembu ${gred.namaGred}`}
@@ -216,11 +221,15 @@ function KadGred({ gred, jenis, dipilih }: { gred: KatalogGred; jenis: Jenis; di
 
       <div className="flex flex-1 flex-col p-5 pt-3">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              tersedia ? 'bg-primary/10 text-primary' : 'bg-error-container text-on-error-container'
+            }`}
+          >
             <span className="material-symbols-outlined text-sm" aria-hidden="true">
-              check_circle
+              {tersedia ? 'check_circle' : 'block'}
             </span>
-            {`${JENIS_LABEL[jenis]} ${STATUS_STOK_LABEL[status]}`}
+            {labelStatus}
           </span>
           {gred.beratMinKg != null && gred.beratMaxKg != null && (
             <span className="text-[11px] font-semibold text-on-surface-variant">
@@ -251,13 +260,22 @@ function KadGred({ gred, jenis, dipilih }: { gred: KatalogGred; jenis: Jenis; di
           </p>
         )}
 
-        <Link
-          href={`${hrefKatalog(gred.slug, jenis)}#tempah`}
-          aria-label={`Tempah ${gred.namaGred} secara ${JENIS_LABEL[jenis].toLowerCase()}`}
-          className="mt-auto w-full rounded-lg bg-primary px-2 py-2.5 text-center text-xs font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"
-        >
-          Tempah
-        </Link>
+        {tersedia ? (
+          <Link
+            href={`${hrefKatalog(gred.slug, jenis)}#tempah`}
+            aria-label={`Tempah ${gred.namaGred} secara ${JENIS_LABEL[jenis].toLowerCase()}`}
+            className="mt-auto w-full rounded-lg bg-primary px-2 py-2.5 text-center text-xs font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-container"
+          >
+            Tempah
+          </Link>
+        ) : (
+          <span
+            aria-disabled="true"
+            className="mt-auto w-full cursor-not-allowed rounded-lg border border-outline-variant/40 bg-surface-container px-2 py-2.5 text-center text-xs font-bold text-on-surface-variant"
+          >
+            {tidakDitawarkan ? 'Tidak Ditawarkan' : 'Stok Habis'}
+          </span>
+        )}
       </div>
     </article>
   );
