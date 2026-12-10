@@ -33,8 +33,8 @@ export default async function KatalogPage({
           Katalog &amp; Tempahan Korban Barakah 1448H
         </h1>
         <p className="mt-2 text-sm text-on-surface-variant">
-          Pilih gred dan jenis tempahan — sebahagian (1/7) atau seekor lembu penuh. Hanya pilihan yang masih
-          tersedia dipaparkan.
+          Pilih gred dan jenis tempahan — sebahagian (1/7) atau seekor lembu penuh. Status stok
+          dipaparkan pada setiap gred.
         </p>
       </div>
 
