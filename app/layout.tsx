@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { SessionProvider } from 'next-auth/react';
+import { SegarSesi } from '@/components/segar-sesi';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import './globals.css';
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="flex min-h-full flex-col">
         <SessionProvider>
+          <SegarSesi />
           <SiteHeader />
           <main className="flex flex-1 flex-col">{children}</main>
           <SiteFooter />

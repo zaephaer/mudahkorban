@@ -23,7 +23,13 @@ export interface RingkasanStok {
   lembuSeparaDitempah: { terjual: number; maksimum: number } | null;
 }
 
+export const MIN_STOK_EKOR = 1; // A6, 22 Dec 2026: stock 0 is not allowed
 export const MAX_STOK_EKOR = 10000;
+
+// Lowest stock the admin may enter: never below the lembu already opened.
+export function minimumStok(bilanganTernakan: number): number {
+  return Math.max(MIN_STOK_EKOR, bilanganTernakan);
+}
 
 function statusDaripadaBilangan(n: number | null): StatusStok {
   return n === 0 ? "STOK_HABIS" : "MASIH_TERSEDIA";
@@ -77,21 +83,36 @@ export interface StokAwam {
   statusSeekor: StatusStok;
   lembuSeparaDitempah: { terjual: number; maksimum: number } | null;
   maxBahagian: number;
+  ditutup: boolean; // admin closed sales of this grade (Pakej.aktif = false)
 }
 
-export function stokAwam(r: RingkasanStok): StokAwam {
+export const JUALAN_DITUTUP_LABEL = "Jualan Ditutup";
+
+// A closed grade stays in the catalogue but nothing can be booked, whatever stock is left.
+export function stokAwam(r: RingkasanStok, aktif = true): StokAwam {
+  if (!aktif) {
+    return {
+      statusBahagian: "STOK_HABIS",
+      statusSeekor: "STOK_HABIS",
+      lembuSeparaDitempah: null,
+      maxBahagian: 0,
+      ditutup: true,
+    };
+  }
   return {
     statusBahagian: r.statusBahagian,
     statusSeekor: r.statusSeekor,
     lembuSeparaDitempah: r.lembuSeparaDitempah,
     maxBahagian: Math.min(MAX_BAHAGIAN_TEMPAHAN, r.bahagianTersedia ?? MAX_BAHAGIAN_TEMPAHAN),
+    ditutup: false,
   };
 }
 
-// Admin input for stock: blank = unlimited (null); otherwise a whole number between minimum and MAX_STOK_EKOR.
+// Admin input for stock: blank = unlimited (null); otherwise a whole number between
+// minimumStok(lembu already opened) and MAX_STOK_EKOR.
 export function parseStokEkor(
   raw: string,
-  minimum: number,
+  bilanganTernakan: number,
 ): { ok: true; value: number | null } | { ok: false; message: string } {
   const teks = raw.trim();
   if (teks === "") return { ok: true, value: null };
@@ -100,10 +121,14 @@ export function parseStokEkor(
   }
   const nilai = Number(teks);
   if (nilai > MAX_STOK_EKOR) return { ok: false, message: `Maksimum ${MAX_STOK_EKOR} ekor.` };
+  const minimum = minimumStok(bilanganTernakan);
   if (nilai < minimum) {
     return {
       ok: false,
-      message: `Stok tidak boleh kurang daripada ${minimum} ekor (lembu yang telah dibuka).`,
+      message:
+        bilanganTernakan > MIN_STOK_EKOR
+          ? `Stok tidak boleh kurang daripada ${minimum} ekor (lembu yang telah dibuka).`
+          : `Stok minimum ialah ${MIN_STOK_EKOR} ekor.`,
     };
   }
   return { ok: true, value: nilai };

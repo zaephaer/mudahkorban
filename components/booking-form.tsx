@@ -96,7 +96,7 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
       if (!bookingResult.ok) {
         setError(bookingResult.error.message);
         // Stock changed since the page loaded: re-fetch so the badges and limits are current.
-        if (bookingResult.error.code === 'STOK_HABIS') router.refresh();
+        if (['STOK_HABIS', 'JUALAN_DITUTUP'].includes(bookingResult.error.code)) router.refresh();
         return;
       }
 
@@ -139,7 +139,7 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
                 className="sr-only"
               />
               {opt.label}
-              {!opt.ada && <span className="text-[11px] font-semibold">(Stok Habis)</span>}
+              {!opt.ada && <span className="text-[11px] font-semibold">({gred.stok.ditutup ? 'Jualan Ditutup' : 'Stok Habis'})</span>}
             </label>
           ))}
         </div>
@@ -155,7 +155,9 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
           </span>
           {isSeekor && gred.hargaEkor === null
             ? `Tempahan seekor tidak ditawarkan bagi ${gred.namaGred}.`
-            : `Stok ${isSeekor ? 'seekor' : 'bahagian'} ${gred.namaGred} telah habis.`}
+            : gred.stok.ditutup
+              ? `Jualan ${gred.namaGred} telah ditutup.`
+              : `Stok ${isSeekor ? 'seekor' : 'bahagian'} ${gred.namaGred} telah habis.`}
         </p>
       ) : (
         <>
@@ -215,7 +217,7 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
                     className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-secondary-fixed/50 px-3 py-2 text-xs font-bold text-on-secondary-fixed-variant transition-colors hover:bg-secondary-fixed"
                   >
                     <span className="material-symbols-outlined text-base" aria-hidden="true">
-                      savings
+                      sell
                     </span>
                     {`Untuk 7 bahagian, pilih Seekor — lebih jimat ${formatRM(penjimatanSeekor(gred.hargaBahagian, gred.hargaEkor))}`}
                   </Link>

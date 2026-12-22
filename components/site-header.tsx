@@ -97,7 +97,7 @@ export function SiteHeader() {
             </Link>
 
             {status === 'authenticated' ? (
-              <div className="hidden items-center gap-2 sm:flex">
+              <div className="hidden items-center gap-2 lg:flex">
                 <Link
                   href="/profil"
                   className="flex items-center gap-2 rounded-xl border border-outline-variant/30 bg-surface-container-low px-2 py-1.5 pr-3 transition-colors hover:bg-surface-container"
@@ -112,11 +112,10 @@ export function SiteHeader() {
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: '/' })}
-                  aria-label="Log Keluar"
-                  title="Log Keluar"
-                  className="flex items-center justify-center rounded-xl border border-outline-variant/30 bg-surface-container-low p-2 text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                  className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-outline-variant/30 bg-surface-container-low px-3 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
                 >
-                  <span className="material-symbols-outlined text-lg leading-none">logout</span>
+                  <span className="material-symbols-outlined text-lg leading-none" aria-hidden="true">logout</span>
+                  Log Keluar
                 </button>
               </div>
             ) : status === 'unauthenticated' ? (

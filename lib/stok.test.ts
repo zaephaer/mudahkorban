@@ -44,6 +44,13 @@ test("stock lowered below opened never goes negative", () => {
   assert.equal(ringkasanStok(1, 3, []).seekorTersedia, 0);
 });
 
+test("parseStokEkor refuses 0: the minimum is 1 even before any lembu is opened (A6)", () => {
+  for (const opened of [0, 1, 5]) assert.equal(parseStokEkor("0", opened).ok, false, String(opened));
+  assert.deepEqual(parseStokEkor("0", 0), { ok: false, message: "Stok minimum ialah 1 ekor." });
+  assert.deepEqual(parseStokEkor("1", 0), { ok: true, value: 1 });
+  assert.deepEqual(parseStokEkor("1", 1), { ok: true, value: 1 });
+});
+
 test("parseStokEkor", () => {
   assert.deepEqual(parseStokEkor("  ", 5), { ok: true, value: null });
   assert.deepEqual(parseStokEkor("12", 5), { ok: true, value: 12 });
@@ -58,6 +65,7 @@ test("stokAwam keeps statuses but hides exact counts", () => {
     statusSeekor: "MASIH_TERSEDIA",
     lembuSeparaDitempah: { terjual: 3, maksimum: 7 },
     maxBahagian: 6,
+    ditutup: false,
   });
   assert.equal("bahagianTersedia" in awam, false);
   assert.equal("seekorTersedia" in awam, false);
@@ -70,4 +78,16 @@ test("stokAwam caps maxBahagian by remaining stock", () => {
 
 test("stokAwam with unlimited stock allows the per-booking maximum", () => {
   assert.equal(stokAwam(ringkasanStok(null, 3, [s(3)])).maxBahagian, 6);
+});
+
+test("a closed grade offers nothing even when stock is left", () => {
+  for (const r of [ringkasanStok(null, 1, [s(3)]), ringkasanStok(5, 1, [s(3)])]) {
+    assert.deepEqual(stokAwam(r, false), {
+      statusBahagian: "STOK_HABIS",
+      statusSeekor: "STOK_HABIS",
+      lembuSeparaDitempah: null,
+      maxBahagian: 0,
+      ditutup: true,
+    });
+  }
 });

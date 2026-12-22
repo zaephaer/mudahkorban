@@ -140,7 +140,7 @@ model Booking {
   jumlahBahagian Int
   jumlahHarga    Decimal        @db.Decimal(10, 2)
   jenisTempahan  JenisTempahan  @default(BAHAGIAN) // D2: BAHAGIAN or SEEKOR booking
-  pilihanAgihan  String // ASSUMPTION (Q17): one of the 4 booking-form options; ASSUMPTION (Q18): applies to the whole booking, not per participant
+  pilihanAgihan  String // One of AGIHAN_OPTIONS in lib/booking-input.ts (4 options confirmed by PIJV, 22 Dec 2026); ASSUMPTION (Q18): applies to the whole booking, not per participant
   status         StatusTempahan @default(DITERIMA)
   catatan        String?
   createdAt      DateTime       @default(now())

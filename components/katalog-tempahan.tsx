@@ -7,7 +7,7 @@ import { BookingForm, jenisTersedia } from '@/components/booking-form';
 import { GredGambar } from '@/components/gred-gambar';
 import { formatRM, type Jenis } from '@/lib/harga';
 import type { KatalogGred } from '@/lib/katalog';
-import { STATUS_STOK_LABEL } from '@/lib/stok';
+import { JUALAN_DITUTUP_LABEL, STATUS_STOK_LABEL } from '@/lib/stok';
 
 const JENIS_LABEL: Record<Jenis, string> = { BAHAGIAN: 'Bahagian', SEEKOR: 'Seekor' };
 
@@ -44,7 +44,7 @@ export function KatalogTempahan({
   }
 
   const dipilih = gredList.find((g) => g.slug === tapisan.gred);
-  // Sold-out grades stay listed (greyed out, "Stok Habis") so customers can see them, but are
+  // Sold-out or closed grades stay listed (greyed out) so customers can see them, but are
   // sorted after the grades still available and cannot be booked.
   const hasil = gredList
     .filter((g) => !tapisan.gred || g.slug === tapisan.gred)
@@ -193,11 +193,12 @@ function KadGred({ gred, jenis, dipilih }: { gred: KatalogGred; jenis: Jenis; di
   const tersedia = jenisTersedia(gred, jenis);
   const tidakDitawarkan = jenis === 'SEEKOR' && gred.hargaEkor === null;
   const separa = tersedia && jenis === 'BAHAGIAN' ? gred.stok.lembuSeparaDitempah : null;
+  const labelTiada = gred.stok.ditutup ? JUALAN_DITUTUP_LABEL : STATUS_STOK_LABEL.STOK_HABIS;
   const labelStatus = tersedia
     ? `${JENIS_LABEL[jenis]} ${STATUS_STOK_LABEL[status]}`
     : tidakDitawarkan
       ? 'Seekor Tidak Ditawarkan'
-      : STATUS_STOK_LABEL.STOK_HABIS;
+      : labelTiada;
 
   return (
     <article
@@ -273,7 +274,7 @@ function KadGred({ gred, jenis, dipilih }: { gred: KatalogGred; jenis: Jenis; di
             aria-disabled="true"
             className="mt-auto w-full cursor-not-allowed rounded-lg border border-outline-variant/40 bg-surface-container px-2 py-2.5 text-center text-xs font-bold text-on-surface-variant"
           >
-            {tidakDitawarkan ? 'Tidak Ditawarkan' : 'Stok Habis'}
+            {tidakDitawarkan ? 'Tidak Ditawarkan' : labelTiada}
           </span>
         )}
       </div>

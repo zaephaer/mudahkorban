@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { listMyBookings } from '@/app/actions/booking';
-import { labelTempahan } from '@/lib/harga';
+import { formatRM, labelTempahan } from '@/lib/harga';
+import { ringkasanTempahan } from '@/lib/ringkasan-tempahan';
 
 const STATUS_LABEL: Record<string, string> = {
   DITERIMA: 'Diterima',
@@ -14,6 +15,14 @@ const STATUS_LABEL: Record<string, string> = {
 export default async function TempahanSayaPage() {
   const result = await listMyBookings();
   const bookings = result.ok ? result.data : [];
+  const ringkasan = ringkasanTempahan(
+    bookings.map((b) => ({
+      jenisTempahan: b.jenisTempahan,
+      jumlahBahagian: b.jumlahBahagian,
+      jumlahHarga: Number(b.jumlahHarga),
+      status: b.status,
+    })),
+  );
 
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
@@ -33,6 +42,33 @@ export default async function TempahanSayaPage() {
         </p>
       ) : (
         <div className="space-y-3">
+          <section
+            aria-labelledby="ringkasan-tajuk"
+            className="mb-6 rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5"
+          >
+            <h2 id="ringkasan-tajuk" className="font-display text-sm font-bold text-on-surface">
+              Jumlah Tempahan Aktif
+            </h2>
+            <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-[1fr_1fr_auto]">
+              <div>
+                <dt className="text-xs text-on-surface-variant">Bahagian</dt>
+                <dd className="font-display text-2xl font-extrabold text-on-surface">{ringkasan.bahagian}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-on-surface-variant">Ekor</dt>
+                <dd className="font-display text-2xl font-extrabold text-on-surface">{ringkasan.ekor}</dd>
+              </div>
+              <div className="col-span-2 border-t border-outline-variant/40 pt-3 sm:col-span-1 sm:border-t-0 sm:pt-0 sm:text-right">
+                <dt className="text-xs text-on-surface-variant">Jumlah Harga</dt>
+                <dd className="font-display text-2xl font-extrabold text-primary">{formatRM(ringkasan.jumlahHarga)}</dd>
+              </div>
+            </dl>
+            {ringkasan.dibatalkan > 0 && (
+              <p className="mt-3 text-xs text-on-surface-variant">
+                Tidak termasuk {ringkasan.dibatalkan} tempahan yang dibatalkan.
+              </p>
+            )}
+          </section>
           {bookings.map((b) => (
             <Link
               key={b.id}

@@ -25,7 +25,7 @@ function isSaneId(id: unknown): id is string {
   return typeof id === "string" && id.length > 0 && id.length <= MAX_ID;
 }
 
-/** Sets a grade's stock in ekor. Blank = unlimited. Cannot go below the lembu already opened. */
+/** Sets a grade's stock in ekor. Blank = unlimited; otherwise at least 1 and not below the lembu already opened. */
 export async function setStokPakej(pakejId: string, raw: string): Promise<ActionResult> {
   const actor = await requireAdmin();
   if (!actor) return FORBIDDEN();
@@ -69,6 +69,41 @@ export async function setStokPakej(pakejId: string, raw: string): Promise<Action
     return result;
   } catch (err) {
     console.error("[setStokPakej]", err);
+    return SERVER_ERROR();
+  }
+}
+
+/** Closes or reopens sales of a grade. Existing bookings, stock and lembu are left as they are. */
+export async function setJualanPakej(pakejId: string, buka: boolean): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  if (!actor) return FORBIDDEN();
+  if (!isSaneId(pakejId)) return INVALID_ID();
+  if (typeof buka !== "boolean") return fail("INVALID_INPUT", "Pilihan tidak sah.");
+
+  try {
+    const result = await prisma.$transaction(async (tx): Promise<ActionResult> => {
+      // Compare-and-set: a second click or another admin's change matches 0 rows.
+      const updated = await tx.pakej.updateMany({
+        where: { id: pakejId, aktif: !buka },
+        data: { aktif: buka },
+      });
+      if (updated.count === 0) return CONFLICT();
+
+      await writeAudit(tx, {
+        actor,
+        action: "PAKEJ_JUALAN_CHANGE",
+        entityType: "Pakej",
+        entityId: pakejId,
+        details: { from: buka ? "DITUTUP" : "DIBUKA", to: buka ? "DIBUKA" : "DITUTUP" },
+      });
+      return { ok: true };
+    });
+
+    revalidatePath("/admin");
+    revalidatePath("/katalog");
+    return result;
+  } catch (err) {
+    console.error("[setJualanPakej]", err);
     return SERVER_ERROR();
   }
 }

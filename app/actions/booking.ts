@@ -14,6 +14,13 @@ function unauthorized(): ActionResult<never> {
   return { ok: false, error: { code: "UNAUTHORIZED", message: "Sila log masuk dahulu." } };
 }
 
+function jualanDitutup(): ActionResult<never> {
+  return {
+    ok: false,
+    error: { code: "JUALAN_DITUTUP", message: "Jualan gred ini telah ditutup. Sila pilih gred lain." },
+  };
+}
+
 export type CreateBookingInput = BookingInput;
 
 export async function createBooking(rawInput: CreateBookingInput): Promise<
@@ -31,9 +38,10 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
   const input = parsed.value;
 
   const pakej = await prisma.pakej.findUnique({ where: { id: input.pakejId } });
-  if (!pakej || !pakej.aktif) {
+  if (!pakej) {
     return { ok: false, error: { code: "PAKEJ_NOT_FOUND", message: "Pakej tidak dijumpai." } };
   }
+  if (!pakej.aktif) return jualanDitutup();
 
   const jumlahHarga = kiraJumlahHarga(
     input.jenisTempahan,
@@ -55,6 +63,10 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
     // Any throw inside the callback (stock exhausted, CAS retries used up, DB error) rolls
     // back the whole booking: no booking, peserta, allocation or payment row survives.
     result = await prisma.$transaction(async (tx) => {
+      // The admin may have closed this grade since the read above.
+      const terkini = await tx.pakej.findUniqueOrThrow({ where: { id: pakej.id }, select: { aktif: true } });
+      if (!terkini.aktif) throw new JualanDitutupError();
+
       const year = new Date().getFullYear();
       const countThisYear = await tx.booking.count({
         where: { noTempahan: { startsWith: `KB${year}-` } },
@@ -99,6 +111,7 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
       return booking;
     });
   } catch (err) {
+    if (err instanceof JualanDitutupError) return jualanDitutup();
     if (err instanceof StokHabisError) {
       return {
         ok: false,
@@ -124,6 +137,7 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
 // Thrown inside the booking transaction when the grade's stokEkor would be exceeded.
 // Not exported (every export of a "use server" file is a public endpoint).
 class StokHabisError extends Error {}
+class JualanDitutupError extends Error {}
 
 const MAX_CAS_RETRIES = 10;
 
