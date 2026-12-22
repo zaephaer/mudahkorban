@@ -65,6 +65,7 @@ test("stokAwam keeps statuses but hides exact counts", () => {
     statusSeekor: "MASIH_TERSEDIA",
     lembuSeparaDitempah: { terjual: 3, maksimum: 7 },
     maxBahagian: 6,
+    ditutup: false,
   });
   assert.equal("bahagianTersedia" in awam, false);
   assert.equal("seekorTersedia" in awam, false);
@@ -77,4 +78,16 @@ test("stokAwam caps maxBahagian by remaining stock", () => {
 
 test("stokAwam with unlimited stock allows the per-booking maximum", () => {
   assert.equal(stokAwam(ringkasanStok(null, 3, [s(3)])).maxBahagian, 6);
+});
+
+test("a closed grade offers nothing even when stock is left", () => {
+  for (const r of [ringkasanStok(null, 1, [s(3)]), ringkasanStok(5, 1, [s(3)])]) {
+    assert.deepEqual(stokAwam(r, false), {
+      statusBahagian: "STOK_HABIS",
+      statusSeekor: "STOK_HABIS",
+      lembuSeparaDitempah: null,
+      maxBahagian: 0,
+      ditutup: true,
+    });
+  }
 });

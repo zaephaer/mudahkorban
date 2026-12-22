@@ -1,10 +1,10 @@
 'use client';
 
 import { useId, useState, useTransition, type FormEvent } from 'react';
-import { setKodTernakan, setStokPakej } from '@/app/actions/admin-stok';
+import { setJualanPakej, setKodTernakan, setStokPakej } from '@/app/actions/admin-stok';
 import type { AdminStokGred } from '@/lib/admin-stok';
 import { MAX_KOD } from '@/lib/kod-ternakan-input';
-import { minimumStok, STATUS_STOK_LABEL, type StatusStok } from '@/lib/stok';
+import { JUALAN_DITUTUP_LABEL, minimumStok, STATUS_STOK_LABEL, type StatusStok } from '@/lib/stok';
 
 type Mesej = { jenis: 'ok' | 'ralat'; teks: string } | null;
 
@@ -59,8 +59,8 @@ function GredCard({ gred }: { gred: AdminStokGred }) {
               {gred.namaGred}
             </h2>
             {!gred.aktif && (
-              <span className="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
-                Tidak aktif
+              <span className="rounded-full bg-error-container px-2.5 py-0.5 text-xs font-bold text-on-error-container">
+                {JUALAN_DITUTUP_LABEL}
               </span>
             )}
           </div>
@@ -70,6 +70,7 @@ function GredCard({ gred }: { gred: AdminStokGred }) {
               {gred.stokEkor === null ? 'Tanpa had' : `${gred.stokEkor} ekor`}
             </strong>
           </p>
+          <JualanButton pakejId={gred.pakejId} namaGred={gred.namaGred} aktif={gred.aktif} />
         </div>
         <StokForm pakejId={gred.pakejId} stokEkor={gred.stokEkor} bilanganTernakan={gred.bilanganTernakan} />
       </div>
@@ -78,8 +79,8 @@ function GredCard({ gred }: { gred: AdminStokGred }) {
         <Stat label="Lembu dibuka" value={String(gred.bilanganTernakan)} />
         <Stat label="Lembu penuh" value={String(gred.lembuPenuh)} />
         <Stat label="Bahagian terjual" value={String(gred.bahagianTerjual)} />
-        <StatusStat label="Status Bahagian" status={ringkasan.statusBahagian} baki={ringkasan.bahagianTersedia} unit="bahagian" />
-        <StatusStat label="Status Seekor" status={ringkasan.statusSeekor} baki={ringkasan.seekorTersedia} unit="ekor" />
+        <StatusStat label="Status Bahagian" ditutup={!gred.aktif} status={ringkasan.statusBahagian} baki={ringkasan.bahagianTersedia} unit="bahagian" />
+        <StatusStat label="Status Seekor" ditutup={!gred.aktif} status={ringkasan.statusSeekor} baki={ringkasan.seekorTersedia} unit="ekor" />
       </dl>
 
       {gred.ternakan.length === 0 ? (
@@ -154,16 +155,18 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function StatusStat({
   label,
+  ditutup,
   status,
   baki,
   unit,
 }: {
   label: string;
+  ditutup: boolean;
   status: StatusStok;
   baki: number | null;
   unit: string;
 }) {
-  const habis = status === 'STOK_HABIS';
+  const habis = ditutup || status === 'STOK_HABIS';
   return (
     <div className="rounded-2xl bg-surface-container-low px-3.5 py-3">
       <dt className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">{label}</dt>
@@ -173,7 +176,7 @@ function StatusStat({
             habis ? 'bg-error-container text-on-error-container' : 'bg-primary/10 text-primary'
           }`}
         >
-          {STATUS_STOK_LABEL[status]}
+          {ditutup ? JUALAN_DITUTUP_LABEL : STATUS_STOK_LABEL[status]}
         </span>
         <span className="mt-1 block text-xs text-on-surface-variant">
           {baki === null ? 'Tanpa had' : `${baki} ${unit} lagi`}
@@ -193,6 +196,51 @@ function MesejInline({ id, mesej }: { id: string; mesej: Mesej }) {
     <p id={id} role="alert" className="text-xs font-semibold text-error">
       {mesej.teks}
     </p>
+  );
+}
+
+function JualanButton({ pakejId, namaGred, aktif }: { pakejId: string; namaGred: string; aktif: boolean }) {
+  const [pending, startTransition] = useTransition();
+  const [mesej, setMesej] = useState<Mesej>(null);
+
+  function onClick() {
+    const sure = window.confirm(
+      aktif
+        ? `Tutup jualan ${namaGred}? Pelanggan tidak boleh membuat tempahan baharu bagi gred ini. Tempahan sedia ada tidak terjejas.`
+        : `Buka semula jualan ${namaGred}? Pelanggan boleh membuat tempahan mengikut stok semasa.`,
+    );
+    if (!sure) return;
+    startTransition(async () => {
+      setMesej(null);
+      const res = await setJualanPakej(pakejId, !aktif);
+      setMesej(
+        res.ok
+          ? { jenis: 'ok', teks: aktif ? 'Jualan ditutup.' : 'Jualan dibuka semula.' }
+          : { jenis: 'ralat', teks: res.error.message },
+      );
+    });
+  }
+
+  return (
+    <div className="mt-3 space-y-1">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={pending}
+        aria-label={`${aktif ? 'Tutup' : 'Buka'} jualan ${namaGred}`}
+        className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold disabled:opacity-50 ${
+          aktif
+            ? 'border border-error/40 text-error hover:bg-error-container/40'
+            : 'bg-primary text-on-primary hover:bg-primary-container'
+        }`}
+      >
+        <span className="material-symbols-outlined text-base" aria-hidden="true">
+          {aktif ? 'block' : 'storefront'}
+        </span>
+        {pending ? 'Menyimpan…' : aktif ? 'Tutup Jualan' : 'Buka Jualan'}
+      </button>
+      <MesejInline id={`jualan-${pakejId}`} mesej={mesej} />
+    </div>
   );
 }
 

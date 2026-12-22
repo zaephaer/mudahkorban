@@ -18,12 +18,13 @@ export interface KatalogGred {
   stok: StokAwam;
 }
 
-// Active pakej for the program year, cheapest first. Prices and weights come from the DB
+// Every pakej for the program year, cheapest first. A grade closed by the admin (aktif = false) is
+// still returned, marked stok.ditutup, so customers see it is closed rather than missing. Prices and weights come from the DB
 // (what createBooking charges); slug and image come from lib/gred.ts. A pakej whose namaGred
 // has no matching Gred is skipped rather than shown without an image or slug.
 export async function getKatalog(tahunProgram: string): Promise<KatalogGred[]> {
   const pakejList = await prisma.pakej.findMany({
-    where: { aktif: true, tahunProgram },
+    where: { tahunProgram },
     orderBy: { harga: "asc" },
     include: {
       ternakan: { select: { bahagianTerjual: true, bahagianMaksimum: true, status: true } },
@@ -43,7 +44,7 @@ export async function getKatalog(tahunProgram: string): Promise<KatalogGred[]> {
       beratMinKg: pakej.beratMinKg,
       beratMaxKg: pakej.beratMaxKg,
       gambar: gred.gambar,
-      stok: stokAwam(ringkasanStok(pakej.stokEkor, pakej.bilanganTernakan, pakej.ternakan)),
+      stok: stokAwam(ringkasanStok(pakej.stokEkor, pakej.bilanganTernakan, pakej.ternakan), pakej.aktif),
     });
   }
   return katalog;

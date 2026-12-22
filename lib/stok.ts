@@ -83,14 +83,28 @@ export interface StokAwam {
   statusSeekor: StatusStok;
   lembuSeparaDitempah: { terjual: number; maksimum: number } | null;
   maxBahagian: number;
+  ditutup: boolean; // admin closed sales of this grade (Pakej.aktif = false)
 }
 
-export function stokAwam(r: RingkasanStok): StokAwam {
+export const JUALAN_DITUTUP_LABEL = "Jualan Ditutup";
+
+// A closed grade stays in the catalogue but nothing can be booked, whatever stock is left.
+export function stokAwam(r: RingkasanStok, aktif = true): StokAwam {
+  if (!aktif) {
+    return {
+      statusBahagian: "STOK_HABIS",
+      statusSeekor: "STOK_HABIS",
+      lembuSeparaDitempah: null,
+      maxBahagian: 0,
+      ditutup: true,
+    };
+  }
   return {
     statusBahagian: r.statusBahagian,
     statusSeekor: r.statusSeekor,
     lembuSeparaDitempah: r.lembuSeparaDitempah,
     maxBahagian: Math.min(MAX_BAHAGIAN_TEMPAHAN, r.bahagianTersedia ?? MAX_BAHAGIAN_TEMPAHAN),
+    ditutup: false,
   };
 }
 

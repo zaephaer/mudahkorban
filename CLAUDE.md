@@ -58,9 +58,9 @@ pnpm admin:promote <email>            # make a registered user ADMIN (they must 
 | Email | **Stub.** Logged to the server console. |
 | Customer portal (`/tempahan-saya`, `/tempahan-saya/[id]`) | Built: list and detail with status stepper. |
 | "Daftar Minat" lead form (homepage, `/hubungi-kami`) | Built: saved to `PendaftaranMinat`. |
-| Admin `/admin` | Real tabs: **Lejar Tempahan** (search, advance status, cancel) and **Minat Konsultasi** (leads, mark contacted). The **Stok & Ternakan** tab is also real (stock per grade, tag numbers). Every other tab, including the KPI dashboard, is static sample data. |
+| Admin `/admin` | Real tabs: **Lejar Tempahan** (search, advance status, cancel) and **Minat Konsultasi** (leads, mark contacted). The **Stok & Ternakan** tab is also real (stock per grade, tag numbers). The sample-data tabs (KPI dashboard and others) were removed 2026-12-22; build a real dashboard once toyyibPay is live. |
 | Katalog `/katalog` (booking) | The single real catalogue and booking flow: filters by grade and Bahagian/Seekor, stock status, booking form → `createBooking`. `/pakej-korban` permanently redirects here. Seekor booking at the per-ekor price; Bahagian 1-6; peserta <= bahagian. No instalment option yet. Grade data and images in `lib/gred.ts` (placeholder photos; real ones pending from PIJV). |
-| Stock | Per-grade stock: `Pakej.stokEkor` (null = unlimited, otherwise minimum 1; 0 is not allowed, Azhar 2026-12-22); `bilanganTernakan` is a compare-and-set counter. |
+| Stock | Per-grade stock: `Pakej.stokEkor` (null = unlimited, otherwise minimum 1; 0 is not allowed, Azhar 2026-12-22); `Pakej.aktif = false` = sales closed by the admin (Tutup Jualan), shown greyed out as "Jualan Ditutup"; `bilanganTernakan` is a compare-and-set counter. |
 | Korban Prihatin, e-Sijil, invoices/IFCA, analytics | Not built (schema only for Prihatin, e-Sijil and Invois). |
 
 ## Where things live

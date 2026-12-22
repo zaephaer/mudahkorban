@@ -16,6 +16,7 @@ export interface AuditEntry {
     | "BOOKING_CANCEL"
     | "LEAD_CONTACTED"
     | "LEAD_REOPENED"
+    | "PAKEJ_JUALAN_CHANGE"
     | "PAKEJ_STOK_CHANGE"
     | "TERNAKAN_KOD_CHANGE";
   entityType: "User" | "Booking" | "PendaftaranMinat" | "Pakej" | "Ternakan";

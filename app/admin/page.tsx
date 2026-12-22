@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { AdminBookingLedger } from '@/components/admin-booking-ledger';
-import { AdminDashboardMock } from '@/components/admin-dashboard-mock';
 import { AdminLeadList } from '@/components/admin-lead-list';
+import { AdminPortal } from '@/components/admin-portal';
 import { AdminRingkasanTempahan } from '@/components/admin-ringkasan-tempahan';
 import { AdminStokTernakan } from '@/components/admin-stok-ternakan';
 import { listBookings, ringkasanSemuaTempahan } from '@/lib/admin-bookings';
@@ -12,7 +12,7 @@ import { requireAdmin } from '@/lib/require-admin';
 
 export const metadata: Metadata = {
   title: 'Portal Admin',
-  description: 'Portal Admin Mudah Korban — Lejar Tempahan, Minat Konsultasi dan Stok & Ternakan sebenar; tab lain masih paparan contoh.',
+  description: 'Portal Admin Mudah Korban: Lejar Tempahan, Minat Konsultasi dan Stok & Ternakan.',
 };
 
 export default async function AdminPage({
@@ -42,8 +42,8 @@ export default async function AdminPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <AdminDashboardMock
-        initialTab={sp.tab === 'tempahan' || sp.tab === 'minat' || sp.tab === 'ternakan' ? sp.tab : 'kpi'}
+      <AdminPortal
+        initialTab={sp.tab === 'minat' || sp.tab === 'ternakan' ? sp.tab : 'tempahan'}
         tempahanSlot={
           <div className="space-y-6">
             <AdminRingkasanTempahan {...ringkasan} />

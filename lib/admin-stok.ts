@@ -24,7 +24,7 @@ export interface AdminStokGred {
 
 /** Callers must have passed requireAdmin() first: this returns tag numbers (admin-only, D10). */
 export async function listStokTernakan(tahunProgram: string): Promise<AdminStokGred[]> {
-  // Includes inactive pakej so stock can be set before a grade is switched on.
+  // Includes grades closed for sale (aktif = false) so the admin can manage and reopen them.
   const pakejList = await prisma.pakej.findMany({
     where: { tahunProgram },
     orderBy: { harga: "asc" },
