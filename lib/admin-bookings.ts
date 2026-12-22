@@ -1,6 +1,7 @@
 import type { Prisma, StatusTempahan } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { STATUS_LABEL } from "@/lib/booking-status";
+import { jumlahKumpulan } from "@/lib/ringkasan-tempahan";
 
 export const PAGE_SIZE = 25;
 
@@ -44,6 +45,44 @@ export async function listBookings({ q, status, page = 1 }: BookingListParams) {
   ]);
 
   return { rows, total, page: safePage, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+/**
+ * Totals across every customer for one program year, overall and per grade. Independent of the
+ * ledger's search and status filter. Callers must have passed requireAdmin() first.
+ */
+export async function ringkasanSemuaTempahan(tahunProgram: string) {
+  const [pakej, kumpulan] = await Promise.all([
+    prisma.pakej.findMany({
+      where: { tahunProgram },
+      select: { id: true, namaGred: true },
+      orderBy: { harga: "asc" },
+    }),
+    prisma.booking.groupBy({
+      by: ["pakejId", "jenisTempahan", "status"],
+      where: { pakej: { tahunProgram } },
+      _count: { _all: true },
+      _sum: { jumlahBahagian: true, jumlahHarga: true },
+    }),
+  ]);
+  const baris = kumpulan.map((k) => ({
+    pakejId: k.pakejId,
+    jenisTempahan: k.jenisTempahan,
+    status: k.status,
+    bilangan: k._count._all,
+    jumlahBahagian: k._sum.jumlahBahagian ?? 0,
+    jumlahHarga: Number(k._sum.jumlahHarga ?? 0),
+  }));
+
+  return {
+    tahunProgram,
+    jumlah: jumlahKumpulan(baris),
+    ikutGred: pakej.map((p) => ({
+      pakejId: p.id,
+      namaGred: p.namaGred,
+      ...jumlahKumpulan(baris.filter((b) => b.pakejId === p.id)),
+    })),
+  };
 }
 
 /** Callers must have passed requireAdmin() first. */

@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma, Ternakan } from "@prisma/client";
 import { parseBookingInput, type BookingInput } from "@/lib/booking-input";
 import { BAHAGIAN_SEEKOR, kiraJumlahHarga } from "@/lib/harga";
-import { jualanDitutup } from "@/lib/stok";
 
 type ActionResult<T> =
   | { ok: true; data: T }
@@ -56,14 +55,6 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
     // Any throw inside the callback (stock exhausted, CAS retries used up, DB error) rolls
     // back the whole booking: no booking, peserta, allocation or payment row survives.
     result = await prisma.$transaction(async (tx) => {
-      // Stock 0 closes the grade. bukaLembu alone would still let a booking fill the unsold
-      // bahagian of a lembu that is already open.
-      const semasa = await tx.pakej.findUniqueOrThrow({
-        where: { id: pakej.id },
-        select: { stokEkor: true },
-      });
-      if (jualanDitutup(semasa.stokEkor)) throw new StokHabisError();
-
       const year = new Date().getFullYear();
       const countThisYear = await tx.booking.count({
         where: { noTempahan: { startsWith: `KB${year}-` } },

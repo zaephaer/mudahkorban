@@ -25,7 +25,7 @@ function isSaneId(id: unknown): id is string {
   return typeof id === "string" && id.length > 0 && id.length <= MAX_ID;
 }
 
-/** Sets a grade's stock in ekor. Blank = unlimited, 0 = sales closed; otherwise not below the lembu already opened. */
+/** Sets a grade's stock in ekor. Blank = unlimited; otherwise at least 1 and not below the lembu already opened. */
 export async function setStokPakej(pakejId: string, raw: string): Promise<ActionResult> {
   const actor = await requireAdmin();
   if (!actor) return FORBIDDEN();

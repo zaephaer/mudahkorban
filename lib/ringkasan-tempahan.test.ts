@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ringkasanTempahan } from './ringkasan-tempahan.ts';
+import { jumlahKumpulan, ringkasanTempahan } from './ringkasan-tempahan.ts';
 
 test('cancelled bookings are left out of every total', () => {
   assert.deepEqual(
@@ -32,4 +32,27 @@ test('prices with sen add up exactly', () => {
 
 test('no bookings gives zeros', () => {
   assert.deepEqual(ringkasanTempahan([]), { bahagian: 0, ekor: 0, jumlahHarga: 0, dibatalkan: 0 });
+});
+
+test('admin totals add up all customers, count each Seekor booking as 1 ekor and skip cancelled', () => {
+  assert.deepEqual(
+    jumlahKumpulan([
+      { pakejId: 'b', jenisTempahan: 'BAHAGIAN', status: 'DITERIMA', bilangan: 2, jumlahBahagian: 5, jumlahHarga: 4455 },
+      { pakejId: 'b', jenisTempahan: 'SEEKOR', status: 'BAYARAN_DITERIMA', bilangan: 3, jumlahBahagian: 21, jumlahHarga: 16965 },
+      { pakejId: 'a', jenisTempahan: 'BAHAGIAN', status: 'SELESAI', bilangan: 1, jumlahBahagian: 1, jumlahHarga: 973.5 },
+      { pakejId: 'a', jenisTempahan: 'SEEKOR', status: 'DIBATALKAN', bilangan: 4, jumlahBahagian: 28, jumlahHarga: 24928 },
+    ]),
+    { tempahan: 6, bahagian: 6, ekor: 3, jumlahHarga: 22393.5, menungguBayaran: 2, dibatalkan: 4 }
+  );
+});
+
+test('admin totals with no bookings are zeros', () => {
+  assert.deepEqual(jumlahKumpulan([]), {
+    tempahan: 0,
+    bahagian: 0,
+    ekor: 0,
+    jumlahHarga: 0,
+    menungguBayaran: 0,
+    dibatalkan: 0,
+  });
 });

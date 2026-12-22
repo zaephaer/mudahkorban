@@ -4,7 +4,7 @@ import { useId, useState, useTransition, type FormEvent } from 'react';
 import { setKodTernakan, setStokPakej } from '@/app/actions/admin-stok';
 import type { AdminStokGred } from '@/lib/admin-stok';
 import { MAX_KOD } from '@/lib/kod-ternakan-input';
-import { STATUS_STOK_LABEL, type StatusStok } from '@/lib/stok';
+import { minimumStok, STATUS_STOK_LABEL, type StatusStok } from '@/lib/stok';
 
 type Mesej = { jenis: 'ok' | 'ralat'; teks: string } | null;
 
@@ -67,11 +67,11 @@ function GredCard({ gred }: { gred: AdminStokGred }) {
           <p className="text-xs text-on-surface-variant">
             Stok semasa:{' '}
             <strong className="text-on-surface">
-              {gred.stokEkor === null ? 'Tanpa had' : gred.stokEkor === 0 ? '0 (jualan ditutup)' : `${gred.stokEkor} ekor`}
+              {gred.stokEkor === null ? 'Tanpa had' : `${gred.stokEkor} ekor`}
             </strong>
           </p>
         </div>
-        <StokForm pakejId={gred.pakejId} stokEkor={gred.stokEkor} minimum={gred.bilanganTernakan} />
+        <StokForm pakejId={gred.pakejId} stokEkor={gred.stokEkor} bilanganTernakan={gred.bilanganTernakan} />
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -196,7 +196,15 @@ function MesejInline({ id, mesej }: { id: string; mesej: Mesej }) {
   );
 }
 
-function StokForm({ pakejId, stokEkor, minimum }: { pakejId: string; stokEkor: number | null; minimum: number }) {
+function StokForm({
+  pakejId,
+  stokEkor,
+  bilanganTernakan,
+}: {
+  pakejId: string;
+  stokEkor: number | null;
+  bilanganTernakan: number;
+}) {
   const uid = useId();
   const inputId = `${uid}-stok`;
   const helperId = `${uid}-helper`;
@@ -245,8 +253,8 @@ function StokForm({ pakejId, stokEkor, minimum }: { pakejId: string; stokEkor: n
         </button>
       </div>
       <p id={helperId} className="text-[11px] text-on-surface-variant">
-        Masukkan 0 untuk menutup jualan gred ini. Kosongkan untuk tanpa had.
-        {minimum > 0 && ` Selain 0, minimum ialah ${minimum} (lembu telah dibuka).`}
+        Minimum {minimumStok(bilanganTernakan)} ekor
+        {bilanganTernakan > 1 && ' (lembu telah dibuka)'}. Kosongkan untuk tanpa had.
       </p>
       <MesejInline id={mesejId} mesej={mesej} />
     </form>
