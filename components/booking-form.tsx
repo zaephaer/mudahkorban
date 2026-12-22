@@ -215,7 +215,7 @@ export function BookingForm({ gred, jenis }: { gred: KatalogGred; jenis: Jenis }
                     className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-secondary-fixed/50 px-3 py-2 text-xs font-bold text-on-secondary-fixed-variant transition-colors hover:bg-secondary-fixed"
                   >
                     <span className="material-symbols-outlined text-base" aria-hidden="true">
-                      savings
+                      sell
                     </span>
                     {`Untuk 7 bahagian, pilih Seekor — lebih jimat ${formatRM(penjimatanSeekor(gred.hargaBahagian, gred.hargaEkor))}`}
                   </Link>

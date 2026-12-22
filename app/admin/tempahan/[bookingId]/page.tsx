@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { AdminBookingActions } from '@/components/admin-booking-actions';
 import { getBookingDetail } from '@/lib/admin-bookings';
+import { labelAgihan } from '@/lib/booking-input';
 import { canCancel, nextStatus, STATUS_LABEL } from '@/lib/booking-status';
 import { labelTempahan } from '@/lib/harga';
 import { requireAdmin } from '@/lib/require-admin';
@@ -61,6 +62,10 @@ export default async function AdminBookingDetailPage({
               {p.untukSiapa ? <span className="text-on-surface-variant"> &middot; {p.untukSiapa}</span> : null}
             </p>
           ))}
+        </Section>
+
+        <Section title="Pilihan Agihan Daging">
+          <p className="text-sm font-semibold text-on-surface">{labelAgihan(booking.pilihanAgihan)}</p>
         </Section>
 
         <Section title="Bayaran">

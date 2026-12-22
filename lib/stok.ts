@@ -29,6 +29,12 @@ function statusDaripadaBilangan(n: number | null): StatusStok {
   return n === 0 ? "STOK_HABIS" : "MASIH_TERSEDIA";
 }
 
+// Stock 0 is the admin's "stop selling this grade" switch: nothing is available, even if an
+// opened lembu still has unsold bahagian. Existing bookings are not affected.
+export function jualanDitutup(stokEkor: number | null): boolean {
+  return stokEkor === 0;
+}
+
 export function ringkasanStok(
   stokEkor: number | null,
   bilanganTernakan: number,
@@ -43,6 +49,16 @@ export function ringkasanStok(
         separa = { terjual: x.bahagianTerjual, maksimum: x.bahagianMaksimum };
       }
     }
+  }
+
+  if (jualanDitutup(stokEkor)) {
+    return {
+      bahagianTersedia: 0,
+      seekorTersedia: 0,
+      statusBahagian: "STOK_HABIS",
+      statusSeekor: "STOK_HABIS",
+      lembuSeparaDitempah: null,
+    };
   }
 
   if (stokEkor === null) {
@@ -88,7 +104,8 @@ export function stokAwam(r: RingkasanStok): StokAwam {
   };
 }
 
-// Admin input for stock: blank = unlimited (null); otherwise a whole number between minimum and MAX_STOK_EKOR.
+// Admin input for stock: blank = unlimited (null); 0 = close sales; otherwise a whole number
+// between minimum (lembu already opened) and MAX_STOK_EKOR.
 export function parseStokEkor(
   raw: string,
   minimum: number,
@@ -100,10 +117,10 @@ export function parseStokEkor(
   }
   const nilai = Number(teks);
   if (nilai > MAX_STOK_EKOR) return { ok: false, message: `Maksimum ${MAX_STOK_EKOR} ekor.` };
-  if (nilai < minimum) {
+  if (nilai !== 0 && nilai < minimum) {
     return {
       ok: false,
-      message: `Stok tidak boleh kurang daripada ${minimum} ekor (lembu yang telah dibuka).`,
+      message: `Stok tidak boleh kurang daripada ${minimum} ekor (lembu yang telah dibuka). Masukkan 0 untuk menutup jualan.`,
     };
   }
   return { ok: true, value: nilai };

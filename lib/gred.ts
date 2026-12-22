@@ -44,7 +44,7 @@ export const GRED_LIST: readonly Gred[] = [
     beratMinKg: 480,
     beratMaxKg: 520,
     gambar:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAbmi-LhnnbYfFTlBXc5TdrNWZStzlRfbTqA6zrRLTvNZS3aXB65H1x5n7FtwE2dNzJWksNlPTozvdEG_zeWJdjwlz5k7eqoMSku_RgbN224OC6B4zBy1vU_SE14ASnaxpk_LMk20HGu5FWeu_fnMZdn__N2tSWDOo-048_6O_sdlpBnQrjt-BCpQQTdeAiybKvL1dEkJm5ip0RyP9exrE_M2smge2sDCnDVz2ZN77iq8GAU_IiABBK",
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuAlJG9hqXgyp051qqR1txM0FQVAxvMOCXn5TuqDMKPwmqoWVi9dww0niUOlg1czsQXPGt7kV7V9e5TwWEF3QuYhF7qQO1GfntPX6nWlq3gaH6AGdXdYlyjhtYhFXY69WyugAol9oBTKGBihaXF-y8xSTnGQp7MX7Mv6vplxYui27TlYTAreL6HWf8z3Hq9I26sGaZS-M4xVQu_1r9uqekzKxgM2UyD3Hzb5s4HuKcL5H0TAhlabFfyk",
   },
   {
     slug: "premium",
@@ -54,7 +54,7 @@ export const GRED_LIST: readonly Gred[] = [
     beratMinKg: null,
     beratMaxKg: null,
     gambar:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAlJG9hqXgyp051qqR1txM0FQVAxvMOCXn5TuqDMKPwmqoWVi9dww0niUOlg1czsQXPGt7kV7V9e5TwWEF3QuYhF7qQO1GfntPX6nWlq3gaH6AGdXdYlyjhtYhFXY69WyugAol9oBTKGBihaXF-y8xSTnGQp7MX7Mv6vplxYui27TlYTAreL6HWf8z3Hq9I26sGaZS-M4xVQu_1r9uqekzKxgM2UyD3Hzb5s4HuKcL5H0TAhlabFfyk",
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuAbmi-LhnnbYfFTlBXc5TdrNWZStzlRfbTqA6zrRLTvNZS3aXB65H1x5n7FtwE2dNzJWksNlPTozvdEG_zeWJdjwlz5k7eqoMSku_RgbN224OC6B4zBy1vU_SE14ASnaxpk_LMk20HGu5FWeu_fnMZdn__N2tSWDOo-048_6O_sdlpBnQrjt-BCpQQTdeAiybKvL1dEkJm5ip0RyP9exrE_M2smge2sDCnDVz2ZN77iq8GAU_IiABBK",
   },
 ];
 

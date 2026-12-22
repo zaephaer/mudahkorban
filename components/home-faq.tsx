@@ -171,7 +171,7 @@ export function HomeFaq() {
                 ['Korban Patuh Syariah', 'Penyembelihan dilaksanakan mengikut hukum syarak.'],
                 ['Lembu Sihat & Terjaga', 'Penjagaan rapi, rumput Napier segar dan makanan konsentrat seimbang.'],
                 ['Bayaran Ansuran Tersedia', 'Pilih bayaran penuh atau Skim Ansuran Fleksibel.'],
-                ['Agihan Kepada Asnaf Disediakan', 'Pilih ambil semua daging, sedekah sebahagian atau sedekah semua.'],
+                ['Agihan Kepada Asnaf Disediakan', 'Pilih ambil semua daging, ambil 1/3 atau 2/3 bahagian, atau agihan sepenuhnya oleh PIJV.'],
               ].map(([title, desc]) => (
                 <li key={title} className="flex items-start gap-2.5">
                   <span className="material-symbols-outlined mt-0.5 shrink-0 text-base text-primary">check_circle</span>

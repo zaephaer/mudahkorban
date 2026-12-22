@@ -57,7 +57,7 @@ const NILAI_TAMBAH = [
   {
     icon: 'diversity_1',
     title: 'Agihan Kepada Asnaf Disediakan',
-    desc: 'Peserta boleh memilih ambil semua daging, sedekah sebahagian atau sedekah semua kepada golongan yang memerlukan.',
+    desc: 'Peserta boleh memilih ambil semua daging, ambil 1/3 atau 2/3 bahagian, atau agihan sepenuhnya oleh PIJV.',
   },
 ];
 

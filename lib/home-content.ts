@@ -99,7 +99,7 @@ export const FAQS: FaqItem[] = [
     categoryLabel: 'Agihan Daging',
     question: 'Bolehkah saya memilih kaedah agihan daging korban?',
     answer:
-      'Ya. Bagi pakej Korban Barakah, peserta boleh memilih kaedah agihan yang disediakan:\n\n1. Ambil Semua Daging – Peserta menerima keseluruhan daging daripada bahagian korban yang disertai.\n2. Sedekah Sebahagian – Peserta menerima sebahagian daging dan menyedekahkan selebihnya kepada golongan yang memerlukan.\n3. Sedekah Semua – Keseluruhan daging korban diserahkan untuk diagihkan kepada golongan yang memerlukan.\n\nKaedah pengambilan, penyerahan dan agihan adalah tertakluk kepada aturan serta penyelarasan pihak pengurusan.',
+      'Ya. Bagi pakej Korban Barakah, peserta boleh memilih kaedah agihan yang disediakan:\n\n1. Ambil semua bahagian daging – Peserta menerima keseluruhan daging daripada bahagian korban yang disertai.\n2. Ambil 1/3 bahagian sahaja – Peserta menerima 1/3 daging dan selebihnya diagihkan kepada golongan yang memerlukan.\n3. Ambil 2/3 bahagian sahaja – Peserta menerima 2/3 daging dan selebihnya diagihkan kepada golongan yang memerlukan.\n4. Agihan sepenuhnya oleh PIJV – Keseluruhan daging diserahkan kepada PIJV untuk diagihkan kepada golongan yang memerlukan.\n\nKaedah pengambilan, penyerahan dan agihan adalah tertakluk kepada aturan serta penyelarasan pihak pengurusan.',
   },
   {
     id: 'faq-10',
@@ -182,7 +182,7 @@ export const WORKFLOW_STEPS = [
     step: '07',
     icon: 'inventory',
     title: 'Agihan Daging',
-    desc: 'Pilih ambil semua daging, sedekah sebahagian atau sedekah semua kepada golongan yang memerlukan.',
+    desc: 'Pilih ambil semua daging, ambil 1/3 atau 2/3 bahagian, atau agihan sepenuhnya oleh PIJV.',
     tag: 'Pilihan Agihan →',
   },
   {

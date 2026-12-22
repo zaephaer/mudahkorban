@@ -44,6 +44,21 @@ test("stock lowered below opened never goes negative", () => {
   assert.equal(ringkasanStok(1, 3, []).seekorTersedia, 0);
 });
 
+test("stock 0 closes sales even when an opened lembu still has bahagian (A6)", () => {
+  const r = ringkasanStok(0, 1, [s(6)]);
+  assert.equal(r.statusBahagian, "STOK_HABIS");
+  assert.equal(r.statusSeekor, "STOK_HABIS");
+  assert.equal(r.bahagianTersedia, 0);
+  assert.equal(r.seekorTersedia, 0);
+  assert.equal(r.lembuSeparaDitempah, null);
+  assert.equal(stokAwam(r).maxBahagian, 0);
+});
+
+test("parseStokEkor accepts 0 to close sales whatever has been opened", () => {
+  assert.deepEqual(parseStokEkor("0", 5), { ok: true, value: 0 });
+  assert.deepEqual(parseStokEkor("0", 0), { ok: true, value: 0 });
+});
+
 test("parseStokEkor", () => {
   assert.deepEqual(parseStokEkor("  ", 5), { ok: true, value: null });
   assert.deepEqual(parseStokEkor("12", 5), { ok: true, value: 12 });

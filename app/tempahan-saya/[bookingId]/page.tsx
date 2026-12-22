@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBooking } from '@/app/actions/booking';
+import { labelAgihan } from '@/lib/booking-input';
 import { labelTempahan } from '@/lib/harga';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -39,10 +40,17 @@ export default async function TempahanDetailPage({
       </Link>
 
       <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 sm:p-8">
-        <div className="mb-4 flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-primary">
-          <span className="material-symbols-outlined text-base">check_circle</span>
-          Tempahan berjaya disahkan
-        </div>
+        {booking.status === 'DIBATALKAN' ? (
+          <div className="mb-4 flex items-center gap-2 rounded-lg bg-error-container px-3 py-2 text-sm font-semibold text-on-error-container">
+            <span className="material-symbols-outlined text-base" aria-hidden="true">cancel</span>
+            Tempahan ini telah dibatalkan
+          </div>
+        ) : (
+          <div className="mb-4 flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-primary">
+            <span className="material-symbols-outlined text-base" aria-hidden="true">check_circle</span>
+            Tempahan berjaya disahkan
+          </div>
+        )}
 
         <h1 className="font-display text-2xl font-extrabold text-on-surface">{booking.noTempahan}</h1>
         <p className="mt-1 text-sm text-on-surface-variant">
@@ -84,6 +92,13 @@ export default async function TempahanDetailPage({
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="mt-6">
+          <h2 className="mb-3 text-xs font-bold uppercase text-on-surface-variant">Pilihan Agihan Daging</h2>
+          <p className="rounded-lg border border-outline-variant/30 px-3.5 py-2.5 text-sm font-semibold text-on-surface">
+            {labelAgihan(booking.pilihanAgihan)}
+          </p>
         </div>
 
         <div className="mt-6">

@@ -3,13 +3,27 @@
 
 import { BAHAGIAN_SEEKOR, MAX_BAHAGIAN_TEMPAHAN, type Jenis } from "./harga.ts";
 
+// Wording confirmed by PIJV (testing feedback, 22 Dec 2026). AMBIL_SENDIRI keeps its original
+// value because it always meant "1/3", so existing bookings stay correct.
 export const AGIHAN_OPTIONS = [
-  { value: "AMBIL_SENDIRI", label: "Ambil 1/3 bahagian daging sendiri" },
-  { value: "AGIH_SAUDARA", label: "Agihkan kepada sanak saudara/jiran" },
-  { value: "SERAH_ASNAF", label: "Serahkan 100% kepada asnaf (MAIJ)" },
+  { value: "AMBIL_SEMUA", label: "Ambil semua bahagian daging" },
+  { value: "AMBIL_SENDIRI", label: "Ambil 1/3 bahagian sahaja" },
+  { value: "AMBIL_DUA_PERTIGA", label: "Ambil 2/3 bahagian sahaja" },
+  { value: "AGIHAN_PIJV", label: "Agihan sepenuhnya bahagian oleh PIJV" },
 ] as const;
 
 export type PilihanAgihan = (typeof AGIHAN_OPTIONS)[number]["value"];
+
+// No longer offered, but bookings made before the change still hold these values.
+const AGIHAN_LAMA: Record<string, string> = {
+  AGIH_SAUDARA: "Agihkan kepada sanak saudara/jiran",
+  SERAH_ASNAF: "Serahkan 100% kepada asnaf (MAIJ)",
+};
+
+/** Label for a stored pilihanAgihan, including retired values. */
+export function labelAgihan(nilai: string): string {
+  return AGIHAN_OPTIONS.find((o) => o.value === nilai)?.label ?? AGIHAN_LAMA[nilai] ?? nilai;
+}
 
 // How many peserta a booking may hold is still open (WBS 1.2 Q13). Capped at 7 for now:
 // a bahagian cannot be split further, so more than 7 names per booking cannot be valid.

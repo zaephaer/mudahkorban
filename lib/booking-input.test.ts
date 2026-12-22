@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_NAMA, parseBookingInput } from "./booking-input.ts";
+import { AGIHAN_OPTIONS, labelAgihan, MAX_NAMA, parseBookingInput } from "./booking-input.ts";
 
 const valid = {
   pakejId: "pkj_1",
@@ -42,6 +42,28 @@ test("peserta may not exceed bahagian", () => {
   const lapan = Array.from({ length: 8 }, (_, i) => ({ namaPeserta: `P${i}` }));
   assert.equal(parseBookingInput({ ...valid, jenisTempahan: "SEEKOR", peserta: lapan }).ok, false);
   assert.equal(parseBookingInput({ ...valid, jenisTempahan: "SEEKOR", peserta: lapan.slice(0, 7) }).ok, true);
+});
+
+test("offers the four agihan options PIJV asked for, in order", () => {
+  assert.deepEqual(AGIHAN_OPTIONS.map((o) => o.label), [
+    "Ambil semua bahagian daging",
+    "Ambil 1/3 bahagian sahaja",
+    "Ambil 2/3 bahagian sahaja",
+    "Agihan sepenuhnya bahagian oleh PIJV",
+  ]);
+  for (const o of AGIHAN_OPTIONS) {
+    assert.equal(parseBookingInput({ ...valid, pilihanAgihan: o.value }).ok, true, o.value);
+  }
+});
+
+test("retired agihan values cannot be booked but old bookings keep a label", () => {
+  for (const lama of ["AGIH_SAUDARA", "SERAH_ASNAF"]) {
+    assert.equal(parseBookingInput({ ...valid, pilihanAgihan: lama }).ok, false, lama);
+  }
+  assert.equal(labelAgihan("AMBIL_SENDIRI"), "Ambil 1/3 bahagian sahaja");
+  assert.equal(labelAgihan("AGIH_SAUDARA"), "Agihkan kepada sanak saudara/jiran");
+  assert.equal(labelAgihan("SERAH_ASNAF"), "Serahkan 100% kepada asnaf (MAIJ)");
+  assert.equal(labelAgihan("LAIN"), "LAIN");
 });
 
 test("rejects an agihan value outside the allowed list", () => {
