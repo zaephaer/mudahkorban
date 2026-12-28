@@ -20,7 +20,7 @@ deadline **1 Mei 2027** (constants in `lib/installment-calculator.ts`).
 
 ## Stack
 
-- Next.js **16.3.3** App Router, React 19.2.8, TypeScript 5, Node **>= 24**, pnpm
+- Next.js **16.5.3** App Router, React 19.2.8, TypeScript 5, Node **>= 24**, pnpm
 - Next 16 renamed middleware: route protection lives in **`proxy.ts`**, not `middleware.ts`.
   Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
 - Tailwind CSS **v4**, CSS-first theme via `@theme inline` in `app/globals.css`, no
