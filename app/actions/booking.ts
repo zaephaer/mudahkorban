@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma, Ternakan } from "@prisma/client";
 import { parseBookingInput, type BookingInput } from "@/lib/booking-input";
 import { BAHAGIAN_SEEKOR, kiraJumlahHarga } from "@/lib/harga";
+import { ambilNoTempahan, TEMPOH_TRANSAKSI_TEMPAHAN } from "@/lib/no-tempahan";
 
 type ActionResult<T> =
   | { ok: true; data: T }
@@ -63,15 +64,12 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
     // Any throw inside the callback (stock exhausted, CAS retries used up, DB error) rolls
     // back the whole booking: no booking, peserta, allocation or payment row survives.
     result = await prisma.$transaction(async (tx) => {
-      // The admin may have closed this grade since the read above.
+      const noTempahan = await ambilNoTempahan(tx, new Date().getFullYear());
+
+      // The admin may have closed this grade since the read above, or while this booking waited
+      // its turn for a number.
       const terkini = await tx.pakej.findUniqueOrThrow({ where: { id: pakej.id }, select: { aktif: true } });
       if (!terkini.aktif) throw new JualanDitutupError();
-
-      const year = new Date().getFullYear();
-      const countThisYear = await tx.booking.count({
-        where: { noTempahan: { startsWith: `KB${year}-` } },
-      });
-      const noTempahan = `KB${year}-${String(countThisYear + 1).padStart(6, "0")}`;
 
       const booking = await tx.booking.create({
         data: {
@@ -109,7 +107,7 @@ export async function createBooking(rawInput: CreateBookingInput): Promise<
       });
 
       return booking;
-    });
+    }, TEMPOH_TRANSAKSI_TEMPAHAN);
   } catch (err) {
     if (err instanceof JualanDitutupError) return jualanDitutup();
     if (err instanceof StokHabisError) {

@@ -110,8 +110,9 @@ pnpm admin:promote <email>            # make a registered user ADMIN (they must 
   branches, no separate dev DB). Anything done on localhost, test bookings included, writes live
   data. Migration `20261209000000_katalog_stok_seekor` and the seed were applied to it on 2026-12-10.
 - The meaning of "Bahagian Telah Ditempah" is an assumption pending client confirmation.
-- Booking numbers use the calendar year (`KB2026-...`) rather than the program year, and
-  `count()+1` can collide under concurrent bookings.
+- Booking numbers use the calendar year (`KB2026-...`) rather than the program year. They are
+  issued one at a time under a Postgres advisory lock (`lib/no-tempahan.ts`). Its database test
+  only runs with `TEST_DATABASE_URL` set to a localhost database.
 
 ## Project tracking
 
